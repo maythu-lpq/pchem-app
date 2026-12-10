@@ -2,7 +2,7 @@
 
 Quantum Chemistry final review app for Physical Chemistry II (Atkins, *Quanta, Matter, and Change* 2e, Topics 17, 18, 21, 23–26).
 
-- 🧮 Formula Finder — 16 step-by-step calculators
+- 🧮 Formula Finder — 17 step-by-step calculators
 - 🔭 Visualizer — radial functions, orbital shapes, H spectrum, LCAO, MO and Hückel diagrams
 - 🃏 Flashcards — 42 definitions in exam format (Burmese + English)
 - 🪜 Practice — solve problems step by step yourself, with an on/off hint switch
