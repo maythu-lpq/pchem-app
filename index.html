@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c7b2ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="P Chem Hub">
+<title>P Chem Hub — Quantum Chemistry Final Review</title>
+<meta name="claude:search" content="A pastel study web app for physical chemistry quantum topics: hydrogenic atoms, orbitals, atomic spectroscopy, molecular orbital theory and the Hückel method. It has step-by-step formula calculators, orbital and energy-level visualizers, definition flashcards and a randomized exam-style quiz, in Burmese and English. Like an interactive formula sheet and practice question bank.">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-myanmar@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/index.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --bg:#fbf7ff; --card:#ffffff; --ink:#3a2f4d; --soft:#7a6c90; --line:#eadff7;
+  --lav:#b79cf2; --lav2:#efe6ff; --mint:#7fd8be; --mint2:#e3f7f0; --peach:#ffb59e; --peach2:#fff0ea;
+  --sky:#8cc8ff; --sky2:#e8f4ff; --pink:#ff8fb7; --pink2:#ffe9f1; --sun:#ffd36e; --sun2:#fff7df;
+  --plus:#ff6f91; --minus:#5b8cff;
+  --r:18px; --shadow:0 6px 20px rgba(120,90,170,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Nunito","Noto Sans Myanmar","Myanmar Text","Pyidaungsu",system-ui,sans-serif;line-height:1.65;font-size:15.5px}
+.mm{font-family:"Noto Sans Myanmar","Myanmar Text","Pyidaungsu","Nunito",sans-serif;line-height:1.9}
+header{background:linear-gradient(135deg,#c7b2ff 0%,#ffc4d8 55%,#ffe3a8 100%);padding:26px 20px 70px;text-align:center;position:relative}
+header h1{margin:0;font-size:30px;letter-spacing:.3px;color:#3b2a5c}
+header p{margin:6px 0 0;color:#4f3f6b;font-size:14px}
+.atoms{font-size:26px;display:block;margin-bottom:4px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:-46px auto 0;position:relative;z-index:2;padding:0 10px;max-width:980px}
+nav button{border:0;background:#fff;color:var(--ink);padding:10px 16px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:.15s}
+nav button small{display:block;font-weight:500;font-size:11.5px;color:var(--soft)}
+nav button:hover{transform:translateY(-2px)}
+nav button.on{background:var(--ink);color:#fff}
+nav button.on small{color:#e3d9f5}
+main{max-width:1060px;margin:22px auto 60px;padding:0 14px}
+.tab{display:none}.tab.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:16px}
+h2{font-size:22px;margin:6px 0 10px}
+h3{font-size:17px;margin:4px 0 8px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.tip{border-radius:var(--r);padding:14px 16px}
+.tip b{display:block;margin-bottom:4px}
+.c-lav{background:var(--lav2)}.c-mint{background:var(--mint2)}.c-peach{background:var(--peach2)}.c-sky{background:var(--sky2)}.c-pink{background:var(--pink2)}.c-sun{background:var(--sun2)}
+.topic{border-left:6px solid var(--lav);padding:12px 14px;border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+.topic .num{display:inline-block;background:var(--ink);color:#fff;border-radius:8px;padding:0 8px;font-weight:800;font-size:13px;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--lav);border-color:var(--lav);color:#fff;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--lav2);font-weight:800}
+.btn{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--lav2);color:var(--ink)}
+.btn.mint{background:var(--mint);color:#1f3d34}
+.btn.small{padding:4px 10px;font-size:13px;border-radius:9px}
+input,select{font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink);min-width:0}
+input[type=range]{padding:0;border:0}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:13.5px;color:var(--soft);font-weight:700}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.search{width:100%;padding:11px 14px;border-radius:14px;font-size:15px}
+.calc{border-radius:var(--r);background:#fff;box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.calc>.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.calc>.hd .ic{font-size:22px;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.calc>.hd .tt{flex:1}
+.calc>.hd .tt b{display:block}
+.calc>.hd .tt span{font-size:13.5px;color:var(--soft)}
+.tbadge{font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--lav2);white-space:nowrap}
+.calc>.bd{display:none;padding:2px 18px 18px;border-top:1px dashed var(--line)}
+.calc.open>.bd{display:block}
+.when{background:var(--sun2);border-radius:12px;padding:8px 12px;margin:10px 0;font-size:14px}
+.formula{background:var(--lav2);border-radius:12px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+.out{margin-top:12px}
+ol.steps{padding-left:22px;margin:6px 0}
+ol.steps li{margin:6px 0;overflow-x:auto}
+.ans{background:var(--mint2);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:8px;overflow-x:auto}
+.warn{background:var(--peach2);border-radius:12px;padding:8px 12px;font-size:14px;margin-top:8px}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+canvas{max-width:100%;background:#fff;border-radius:14px;border:1.5px solid var(--line)}
+.svgbox{overflow-x:auto;background:#fff;border-radius:14px;border:1.5px solid var(--line);padding:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;margin:6px 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* flashcards */
+.fc-wrap{perspective:1200px;max-width:720px;margin:0 auto}
+.fc{position:relative;min-height:330px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;box-shadow:var(--shadow);padding:22px 24px;overflow:auto;background:#fff}
+.fc .front{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#efe6ff,#ffe9f1)}
+.fc .front .term{font-size:26px;font-weight:800}
+.fc .back{transform:rotateY(180deg)}
+.fc .back .sec{margin:6px 0}
+.fc .back .lab{display:inline-block;font-size:12px;font-weight:800;background:var(--lav2);border-radius:6px;padding:0 7px;margin-right:6px}
+.fcnav{display:flex;justify-content:center;gap:10px;align-items:center;margin:14px 0}
+.star{color:#f5a700}
+.list-card{border-radius:16px;background:#fff;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font:inherit;cursor:pointer;color:var(--ink);overflow-x:auto}
+.opt:hover{border-color:var(--lav)}
+.opt.right{border-color:#3bbf8f;background:#e3f7f0}
+.opt.wrong{border-color:#ff7b7b;background:#ffecec}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.score div{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:8px 14px;font-weight:800}
+.sol{background:var(--sky2);border-radius:14px;padding:12px 16px;margin-top:10px;display:none}
+.sol.on{display:block}
+footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
+.katex-display{margin:.4em 0}
+.small{font-size:13px;color:var(--soft)}
+.hl{background:linear-gradient(transparent 60%,#ffe3a8 60%)}
+@media (max-width:600px){
+  header{padding:calc(14px + env(safe-area-inset-top)) 14px 16px}
+  header h1{font-size:22px} header p{font-size:12px} .atoms{font-size:20px}
+  nav{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;gap:0;justify-content:space-around;flex-wrap:nowrap;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);box-shadow:0 -4px 18px rgba(120,90,170,.15);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
+  nav button{flex:1;box-shadow:none;background:none;border-radius:14px;padding:6px 2px;font-size:11.5px;line-height:1.25;min-height:48px}
+  nav button:hover{transform:none}
+  nav button small{font-size:10px}
+  nav button.on{background:var(--lav2);color:var(--ink)} nav button.on small{color:var(--soft)}
+  main{margin-top:14px;padding:0 10px;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+  .card{padding:14px} input,select{font-size:16px;min-height:42px} .btn{min-height:42px}
+  .fc{min-height:420px} .opt{padding:12px 12px}
+}
+#installBar{display:none;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;margin:0 0 14px}
+#installBar .btn{background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <span class="atoms">⚛️🌈🧪</span>
+  <h1>P Chem Hub</h1>
+  <p>Quantum Chemistry Final Review · Atkins <i>Quanta, Matter, and Change</i> 2e · Topics 17, 18, 21, 23–26</p>
+</header>
+<nav id="nav">
+  <button data-t="home" class="on">🏠 Home<small class="mm">ပင်မ</small></button>
+  <button data-t="finder">🧮 Formula Finder<small class="mm">ဖော်မြူလာရှာ</small></button>
+  <button data-t="viz">🔭 Visualizer<small class="mm">ပုံနဲ့ကြည့်</small></button>
+  <button data-t="cards">🃏 Flashcards<small class="mm">အဓိပ္ပာယ်ကတ်</small></button>
+  <button data-t="quiz">🎯 Quiz<small class="mm">လေ့ကျင့်ခန်း</small></button>
+</nav>
+
+<main>
+<!-- ================= HOME ================= -->
+<section id="home" class="tab on">
+  <div id="installBar" class="mm"><span style="flex:1">📲 ဒီ app ကို ဖုန်းထဲ install လုပ်မလား?</span><button class="btn small" id="installBtn">Install</button></div>
+  <div class="grid g3">
+    <div class="tip c-lav mm"><b>📝 Definition မေးခွန်း</b>① ဘာလဲ (တစ်ကြောင်း) ② Formula ③ သင်္ကေတတိုင်းရဲ့ အဓိပ္ပာယ် ④ ဥပမာ တစ်ခု — ဒီ ၄ ခုလုံး ပါမှ အမှတ်ပြည့်ရမယ်။</div>
+    <div class="tip c-mint mm"><b>🔁 ကိန်းဂဏန်းပြောင်း မေးခွန်း</b>ဆရာမက homework / past exam ပုံစံကိုပဲ ဂဏန်းပြောင်း၊ ပေးထားတာနဲ့ ရှာရမှာကို လဲပြီး မေးတတ်တယ်။ Quiz မှာ ဂဏန်းအသစ်နဲ့ ထပ်ခါထပ်ခါ လေ့ကျင့်ပါ။</div>
+    <div class="tip c-pink mm"><b>⭐ Pauli principle</b>Definition သေချာပေါက် ထွက်မယ်။ Flashcards မှာ ⭐ ကတ်ကို အရင်ဆုံး ကျက်ပါ။</div>
+  </div>
+
+  <div class="card">
+    <h2>🗺️ Topic Map</h2>
+    <div class="grid g2" id="topicMap"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔎 ဘာပေးထားလဲ → ဘာရှာရမလဲ → ဘယ် formula?</h2>
+    <p class="mm small">မေးခွန်းထဲမှာ ပေးထားတာနဲ့ ရှာခိုင်းတာကို ကြည့်ပြီး ဒီဇယားကနေ formula ရွေးပါ။ “Open” နှိပ်ရင် calculator ကို တန်းဖွင့်ပေးမယ်။</p>
+    <div style="overflow-x:auto"><table id="mapTable"></table></div>
+  </div>
+</section>
+
+<!-- ================= FINDER ================= -->
+<section id="finder" class="tab">
+  <div class="card">
+    <h2>🧮 Formula Finder</h2>
+    <p class="mm small">Keyword ရိုက်ရှာပါ (ဥပမာ wavelength, ionization, node, bond order, Hückel, term symbol) ဒါမှမဟုတ် Topic ကို ရွေးပါ။ ဂဏန်းထည့်ပြီး Calculate နှိပ်ရင် အဆင့်လိုက် အဖြေ ထွက်မယ်။</p>
+    <input class="search" id="calcSearch" placeholder="🔍 Search: wavelength, ionization energy, nodes, term symbol, bond order, Hückel …">
+    <div class="chips" id="calcChips"></div>
+  </div>
+  <div id="calcList"></div>
+</section>
+
+<!-- ================= VISUALIZER ================= -->
+<section id="viz" class="tab">
+  <div class="card">
+    <h2>🔭 Visualizer</h2>
+    <div class="vtabs" id="vtabs"></div>
+    <div id="vbody"></div>
+  </div>
+</section>
+
+<!-- ================= FLASHCARDS ================= -->
+<section id="cards" class="tab">
+  <div class="card">
+    <h2>🃏 Definition Flashcards</h2>
+    <p class="mm small">ကတ်ကို နှိပ်ရင် လှန်မယ်။ နောက်ကျောမှာ exam အဖြေပုံစံ (Definition → Formula → Symbols → Example) အတိုင်း ရေးထားတယ်။</p>
+    <div class="chips" id="fcChips"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label class="small"><input type="checkbox" id="fcStar"> ⭐ only</label>
+      <button class="btn alt small" id="fcShuffle">🔀 Shuffle</button>
+      <button class="btn alt small" id="fcMode">📋 List view</button>
+    </div>
+  </div>
+  <div id="fcSingle">
+    <div class="fc-wrap"><div class="fc" id="fc"><div class="face front" id="fcFront"></div><div class="face back" id="fcBack"></div></div></div>
+    <div class="fcnav"><button class="btn alt" id="fcPrev">◀</button><span id="fcCount" class="small"></span><button class="btn alt" id="fcNext">▶</button></div>
+  </div>
+  <div id="fcList" style="display:none"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="tab">
+  <div class="card">
+    <h2>🎯 Exam-style Quiz</h2>
+    <p class="mm small">မေးခွန်းတိုင်း ဂဏန်းအသစ်နဲ့ ထွက်တယ်။ ဖြေပြီးရင် အဆင့်လိုက် ဖြေရှင်းချက် ပြမယ်။</p>
+    <div class="chips" id="qChips"></div>
+    <div class="score"><div>✅ <span id="qRight">0</span></div><div>📝 <span id="qTotal">0</span></div><div>🔥 streak <span id="qStreak">0</span></div></div>
+  </div>
+  <div class="card" id="qCard"></div>
+</section>
+</main>
+<footer class="mm">P Chem Hub · Topics 17 Hydrogenic atoms · 18 Hydrogenic atomic orbitals · 21 Atomic spectroscopy · 23 Principles of MO theory · 24 Homonuclear diatomics · 25 Heteronuclear diatomics · 26 Polyatomic molecules (Hückel)<br>Made for self-study · ဂဏန်းတွေကို ကိုယ်တိုင် ပြန်စစ်ဖို့ မမေ့ပါနဲ့ 💜</footer>
+
+<script>
+/* ===================== helpers ===================== */
+const L = String.raw;
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function math(el){ if(window.renderMathInElement){ renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false}); } }
+function sf(x,p=4){
+  if(!isFinite(x)) return L`\infty`;
+  if(x===0) return '0';
+  const a=Math.abs(x), e=Math.floor(Math.log10(a));
+  if(e>=-2 && e<p) return String(+x.toPrecision(p));
+  let m=+(x/Math.pow(10,e)).toPrecision(p), ee=e;
+  if(Math.abs(m)>=10){m=+(m/10).toPrecision(p);ee++}
+  return m+L`\times10^{`+ee+'}';
+}
+function fr(x){ // half-integers as fractions
+  if(Math.abs(x-Math.round(x))<1e-9) return String(Math.round(x));
+  const n=Math.round(x*2); return (n<0?'-':'')+L`\tfrac{`+Math.abs(n)+'}{2}';
+}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ===================== constants ===================== */
+const K = {
+  h:6.62607015e-34, c:2.99792458e8, hc_cm:1.98644586e-23, me:9.1093837e-31, u:1.66053907e-27,
+  eV:1.602176634e-19, NA:6.02214076e23, Rinf:109737.316, a0:52.9177, hbar:1.054571817e-34
+};
+K.RH = K.Rinf*(1/(1+K.me/(1.007276*K.u)));
+const cm2eV = x=>x*K.hc_cm/K.eV;
+const SER = {1:'Lyman (UV)',2:'Balmer (visible)',3:'Paschen (IR)',4:'Brackett (IR)',5:'Pfund (IR)',6:'Humphreys (IR)'};
+const LL = 'SPDFGHIK';
+const ll = 'spdfghik';
+function muOf(Mu){ if(!Mu||Mu<=0) return K.me; const mN=Mu*K.u; return K.me*mN/(K.me+mN); }
+
+/* radial wavefunction (unnormalised) R_nl(r), r in units of a0 */
+function laguerre(k,al,x){ if(k===0) return 1; let L0=1,L1=1+al-x; for(let i=1;i<k;i++){const L2=((2*i+1+al-x)*L1-(i+al)*L0)/(i+1);L0=L1;L1=L2} return L1; }
+function Rnl(n,l,r,Z=1){ const rho=2*Z*r/n; return Math.pow(rho,l)*Math.exp(-rho/2)*laguerre(n-l-1,2*l+1,rho); }
+function rmaxFor(n,Z){ return (2*n*n+6*n)/Z; }
+function radialInfo(n,l,Z){
+  const rm=rmaxFor(n,Z)*1.4, N=6000; let best=0,rstar=0,prev=null,nodes=[];
+  for(let i=1;i<=N;i++){ const r=rm*i/N, R=Rnl(n,l,r,Z), P=r*r*R*R; if(P>best){best=P;rstar=r}
+    if(prev!==null && prev*R<0){ // bisection
+      let a=rm*(i-1)/N,b=r; for(let k=0;k<50;k++){const m=(a+b)/2; if(Rnl(n,l,a,Z)*Rnl(n,l,m,Z)<=0)b=m; else a=m;} nodes.push((a+b)/2); }
+    prev=R; }
+  const mean = n*n/Z*(1+0.5*(1-l*(l+1)/(n*n)));
+  return {rstar,nodes,mean};
+}
+
+/* ===================== diatomic MO ===================== */
+const ZOF={H:1,He:2,Li:3,Be:4,B:5,C:6,N:7,O:8,F:9,Ne:10};
+const SPECIES=[
+ ['H₂⁺','H','H',1],['H₂','H','H',0],['H₂⁻','H','H',-1],['He₂⁺','He','He',1],['He₂','He','He',0],['HeH⁺','He','H',1],
+ ['Li₂','Li','Li',0],['Be₂','Be','Be',0],['B₂','B','B',0],['C₂','C','C',0],['N₂','N','N',0],['N₂⁺','N','N',1],
+ ['O₂','O','O',0],['O₂⁺','O','O',1],['O₂⁻','O','O',-1],['O₂²⁻','O','O',-2],['F₂','F','F',0],['Ne₂','Ne','Ne',0],
+ ['CO','C','O',0],['CN⁻','C','N',-1],['CN','C','N',0],['NO','N','O',0],['NO⁺','N','O',1],['NO⁻','N','O',-1],['C₂²⁻ (acetylide)','C','C',-2]
+];
+function diatomic(a,b,q){
+  const ne=ZOF[a]+ZOF[b]-q, homo=a===b, nType=ne<=14;
+  const g=homo; // use g/u labels for homonuclear
+  let lv=[
+    {k:homo?'1\\sigma_g':'1\\sigma',n:'σ1s',d:1,b:1},
+    {k:homo?'1\\sigma_u^*':'2\\sigma^*',n:'σ*1s',d:1,b:-1},
+    {k:homo?'2\\sigma_g':'3\\sigma',n:'σ2s',d:1,b:1},
+    {k:homo?'2\\sigma_u^*':'4\\sigma^*',n:'σ*2s',d:1,b:-1}];
+  const pi={k:homo?'1\\pi_u':'1\\pi',n:'π2p',d:2,b:1}, sg={k:homo?'3\\sigma_g':'5\\sigma',n:'σ2p',d:1,b:1};
+  lv = lv.concat(nType?[pi,sg]:[sg,pi]);
+  lv.push({k:homo?'1\\pi_g^*':'2\\pi^*',n:'π*2p',d:2,b:-1},{k:homo?'3\\sigma_u^*':'6\\sigma^*',n:'σ*2p',d:1,b:-1});
+  let left=ne, nb=0, na=0, unp=0, cfg=[];
+  for(const o of lv){ const e=Math.min(left,2*o.d); o.e=e; left-=e; if(o.b>0)nb+=e; else na+=e; o.unp = e<=o.d? e : 2*o.d-e; unp+=o.unp; if(e) cfg.push(o.k.replace(/\^\*/,'^*')+'^{'+e+'}'); }
+  return {ne,homo,nType,lv,nb,na,bo:(nb-na)/2,unp,cfg:cfg.map(s=>'('+s.replace(/\^\{(\d)\}$/,')^{$1}')).join(''),over:left>0};
+}
+function moSVG(d,title){
+  const shown=d.ne<=4? d.lv.slice(0,2) : d.lv; const W=430, rowH=46, H=shown.length*rowH+50;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;font-family:Nunito,sans-serif">`;
+  s+=`<text x="${W/2}" y="20" text-anchor="middle" font-weight="800" font-size="15" fill="#3a2f4d">${title}</text>`;
+  shown.forEach((o,i)=>{
+    const y=H-20-i*rowH, col=o.b>0?'#3bbf8f':'#ff6f91';
+    const xs=o.d===1?[W/2]:[W/2-45,W/2+45];
+    let el=o.e;
+    const fills=xs.map(()=>0); for(let j=0;j<el;j++){ fills[j%xs.length]++; }
+    xs.forEach((x,j)=>{
+      s+=`<line x1="${x-30}" y1="${y}" x2="${x+30}" y2="${y}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+      if(fills[j]>=1) s+=`<text x="${x-(fills[j]==2?9:0)}" y="${y-4}" text-anchor="middle" font-size="20" fill="#3a2f4d">↑</text>`;
+      if(fills[j]==2) s+=`<text x="${x+9}" y="${y-4}" text-anchor="middle" font-size="20" fill="#3a2f4d">↓</text>`;
+    });
+    s+=`<text x="22" y="${y+5}" font-size="13" fill="${col}" font-weight="800">${o.n}</text>`;
+    s+=`<text x="${W-18}" y="${y+5}" font-size="12" fill="#7a6c90" text-anchor="end">${o.b>0?'bonding':'antibonding'}</text>`;
+  });
+  return s+'</svg>';
+}
+
+/* ===================== Hückel ===================== */
+function huckel(type,N,ne){
+  let xs=[];
+  if(type==='linear') for(let k=1;k<=N;k++) xs.push(2*Math.cos(k*Math.PI/(N+1)));
+  else for(let k=0;k<N;k++) xs.push(2*Math.cos(2*Math.PI*k/N));
+  xs=xs.map(x=>Math.abs(x)<1e-10?0:x).sort((a,b)=>b-a);
+  // group degenerate levels
+  const gr=[]; xs.forEach(x=>{const g=gr.find(g=>Math.abs(g.x-x)<1e-8); if(g)g.d++; else gr.push({x,d:1})});
+  let left=ne, sum=0, homo=null, lumo=null;
+  gr.forEach(g=>{ g.e=Math.min(left,2*g.d); left-=g.e; sum+=g.e*g.x; if(g.e>0)homo=g; if(g.e<2*g.d && lumo===null) lumo=g; });
+  const nb=Math.min(Math.floor(ne/2), type==='linear'?Math.floor(N/2):Math.floor(N/2));
+  const loc=2*nb; // β coefficient of localized energy
+  return {gr,sum,loc,deloc:sum-loc,homo,lumo,over:left>0};
+}
+function xTeX(x){ const r=Math.round(x*1000)/1000; const map={1.414:L`\sqrt2`,1.732:L`\sqrt3`,1.618:'1.618',0.618:'0.618'}; const a=Math.abs(r); let s=map[a]||String(a); if(Math.abs(a-Math.round(a))<1e-9)s=String(Math.round(a)); return (r<0?'-':'+')+(s==='1'?'':s); }
+function eTeX(x){ if(Math.abs(x)<1e-9) return L`\alpha`; return L`\alpha`+xTeX(x)+L`\beta`; }
+function huckelSVG(H,title){
+  const W=420, rows=H.gr.length, Ht=Math.max(170,rows*44+60);
+  const xmax=Math.max(...H.gr.map(g=>Math.abs(g.x)),1);
+  let s=`<svg viewBox="0 0 ${W} ${Ht}" width="${W}" style="max-width:100%;font-family:Nunito,sans-serif">`;
+  s+=`<text x="${W/2}" y="18" text-anchor="middle" font-weight="800" font-size="14" fill="#3a2f4d">${title}</text>`;
+  const y0=Ht/2+10, sc=(Ht/2-40)/xmax;
+  s+=`<line x1="40" y1="${y0}" x2="${W-90}" y2="${y0}" stroke="#d8cdea" stroke-dasharray="4 4"/><text x="${W-86}" y="${y0+4}" font-size="12" fill="#7a6c90">α</text>`;
+  H.gr.forEach(g=>{
+    const y=y0+g.x*sc; // beta<0 so +x is lower energy → lower on screen
+    const xs=[]; for(let j=0;j<g.d;j++) xs.push(W/2-20+(j-(g.d-1)/2)*80);
+    const f=xs.map(()=>0); for(let j=0;j<g.e;j++) f[j%xs.length]++;
+    xs.forEach((x,j)=>{ s+=`<line x1="${x-28}" y1="${y}" x2="${x+28}" y2="${y}" stroke="#b79cf2" stroke-width="3" stroke-linecap="round"/>`;
+      if(f[j]>=1) s+=`<text x="${x-(f[j]==2?8:0)}" y="${y-4}" text-anchor="middle" font-size="19" fill="#3a2f4d">↑</text>`;
+      if(f[j]==2) s+=`<text x="${x+8}" y="${y-4}" text-anchor="middle" font-size="19" fill="#3a2f4d">↓</text>`; });
+    const lab = Math.abs(g.x)<1e-9?'α':'α '+(g.x>0?'+ ':'− ')+(+Math.abs(g.x).toFixed(3))+'β';
+    s+=`<text x="${W-14}" y="${y+4}" font-size="12.5" fill="#3a2f4d" text-anchor="end">${lab}</text>`;
+  });
+  return s+`<text x="12" y="${Ht-8}" font-size="11" fill="#7a6c90">β &lt; 0 → α+2β is the lowest</text></svg>`;
+}
+function secularTeX(type,N){
+  let rows=[]; for(let i=0;i<N;i++){ let r=[]; for(let j=0;j<N;j++){ let v='0'; if(i===j)v='x'; else if(Math.abs(i-j)===1)v='1'; else if(type==='cyclic' && Math.abs(i-j)===N-1)v='1'; r.push(v);} rows.push(r.join('&')); }
+  return L`\begin{vmatrix}`+rows.join(L`\\`)+L`\end{vmatrix}=0,\quad x=\frac{\alpha-E}{\beta}`;
+}
+
+/* ===================== TOPICS ===================== */
+const TOPICS={
+ 17:{name:'Hydrogenic atoms',mm:'H, He⁺, Li²⁺ လို အီလက်ထရွန် တစ်လုံးတည်းရှိတဲ့ atom ရဲ့ စွမ်းအင်အဆင့်၊ spectrum၊ ionization energy၊ quantum numbers',key:L`$E_n=-\dfrac{Z^2hc\tilde R_N}{n^2}$`,col:'#b79cf2'},
+ 18:{name:'Hydrogenic atomic orbitals',mm:'Orbital ပုံသဏ္ဌာန်၊ node အရေအတွက်၊ radial distribution function၊ အီလက်ထရွန် ဘယ်အကွာအဝေးမှာ အများဆုံးတွေ့နိုင်လဲ',key:L`$P(r)=r^2R(r)^2,\ \text{radial nodes}=n-l-1$`,col:'#7fd8be'},
+ 21:{name:'Atomic spectroscopy',mm:'Spectral series၊ selection rules၊ term symbols၊ spin–orbit coupling၊ Hund’s rules (+ Pauli principle)',key:L`$\tilde\nu=Z^2\tilde R\left(\frac1{n_1^2}-\frac1{n_2^2}\right),\ {}^{2S+1}\{L\}_J$`,col:'#ffb59e'},
+ 23:{name:'Principles of MO theory',mm:'LCAO၊ overlap integral၊ bonding / antibonding၊ σ နဲ့ π၊ g/u parity',key:L`$\psi_\pm=N_\pm(\chi_A\pm\chi_B),\ E_\pm=\dfrac{\alpha\pm\beta}{1\pm S}$`,col:'#8cc8ff'},
+ 24:{name:'Homonuclear diatomic molecules',mm:'MO diagram ဆွဲ၊ electron ဖြည့်၊ bond order၊ O₂ ဘာကြောင့် paramagnetic ဖြစ်လဲ၊ photoelectron spectroscopy',key:L`$b=\tfrac12(N-N^*),\ h\nu=\tfrac12m_ev^2+I$`,col:'#ff8fb7'},
+ 25:{name:'Heteronuclear diatomic molecules',mm:'Polar bond၊ electronegativity (Pauling / Mulliken)၊ variation principle၊ secular determinant',key:L`$\chi_M=\tfrac12(I+E_{ea})$`,col:'#ffd36e'},
+ 26:{name:'Polyatomic molecules (Hückel)',mm:'Hückel method — ethene, butadiene, benzene ရဲ့ π energy၊ delocalization energy၊ HOMO–LUMO',key:L`$x=\frac{\alpha-E}{\beta},\ E_{\rm deloc}=E_\pi-E_\pi^{\rm loc}$`,col:'#c5a3ff'}
+};
+
+/* ===================== CALCULATORS ===================== */
+const CALCS=[
+{id:'energy',t:17,ic:'⚡',title:'Energy level Eₙ of a hydrogenic atom',mm:'Z နဲ့ n ပေးပြီး စွမ်းအင်အဆင့် Eₙ ကို J, eV, cm⁻¹ နဲ့ ရှာ',
+ tags:'energy level En hydrogenic He+ Li2+ reduced mass rydberg',
+ when:'“Calculate the energy of the n = … level of He⁺” လိုမေးရင်။ Nucleus mass ထည့်ရင် reduced mass ပါ တွက်ပေးမယ် (0 ထည့်ရင် R̃∞ သုံး)။',
+ f:L`$$E_n=-\frac{Z^2hc\tilde R_N}{n^2},\qquad \tilde R_N=\frac{\mu}{m_e}\tilde R_\infty,\qquad \mu=\frac{m_em_N}{m_e+m_N}$$`,
+ inp:[['Z','Z',1],['n','n',2],['M','Nucleus mass / u (H: 1.00728, ⁴He: 4.00151, ⁷Li: 7.01436, 0 = ∞)',1.00728]],
+ run(v){ const mu=muOf(v.M), R=K.Rinf*mu/K.me, Ecm=-v.Z*v.Z*R/(v.n*v.n), EJ=Ecm*K.hc_cm;
+  return steps([
+   L`$\mu=\dfrac{m_em_N}{m_e+m_N}=`+sf(mu)+L`\ \text{kg}=`+sf(mu/K.me,6)+L`\,m_e$`,
+   L`$\tilde R_N=\dfrac{\mu}{m_e}\tilde R_\infty=`+sf(mu/K.me,6)+L`\times109\,737\ \text{cm}^{-1}=`+sf(R,7)+L`\ \text{cm}^{-1}$`,
+   L`$E_n/hc=-\dfrac{Z^2\tilde R_N}{n^2}=-\dfrac{`+v.Z+'^2\\times'+sf(R,7)+'}{'+v.n+L`^2}=`+sf(Ecm,6)+L`\ \text{cm}^{-1}$`,
+   L`$E_n=hc\times(E_n/hc)=1.986\times10^{-23}\ \text{J cm}\times(`+sf(Ecm,6)+L`)=`+sf(EJ)+L`\ \text{J}$`],
+   L`$E_{`+v.n+'}='+sf(EJ)+L`\ \text{J}=`+sf(EJ/K.eV)+L`\ \text{eV}=`+sf(EJ*K.NA/1000)+L`\ \text{kJ mol}^{-1}$`); }},
+
+{id:'line',t:17,ic:'🌈',title:'Transition wavelength / wavenumber (Rydberg formula)',mm:'n₂ → n₁ ကူးတဲ့ line ရဲ့ λ, ν̃, ν, ΔE နဲ့ series name',
+ tags:'wavelength wavenumber frequency transition line spectrum lyman balmer paschen series limit rydberg photon',
+ when:'“Calculate the wavelength of the line for n = 3 → 2” / “shortest & longest wavelength of a series” လိုမေးရင်။ Series limit အတွက် n₂ = 0 ထည့်ပါ (∞ အဓိပ္ပာယ်)။',
+ f:L`$$\tilde\nu=Z^2\tilde R_N\left(\frac{1}{n_1^2}-\frac{1}{n_2^2}\right),\qquad \lambda=\frac1{\tilde\nu},\qquad \nu=c\tilde\nu,\qquad \Delta E=hc\tilde\nu$$`,
+ inp:[['Z','Z',1],['n1','n₁ (lower)',2],['n2','n₂ (upper, 0 = ∞)',3],['M','Nucleus mass / u (0 = ∞)',1.00728]],
+ run(v){ const mu=muOf(v.M), R=K.Rinf*mu/K.me; const inv2=v.n2>0?1/(v.n2*v.n2):0;
+  if(v.n2>0 && v.n2<=v.n1) return '<div class="warn mm">n₂ က n₁ ထက် ကြီးရမယ်။</div>';
+  const nu=v.Z*v.Z*R*(1/(v.n1*v.n1)-inv2), lam=1e7/nu;
+  const ser=v.Z===1&&SER[v.n1]?`<div class="when mm">ဒီ line က <b>${SER[v.n1]}</b> series ထဲမှာ ပါတယ် (n₁ = ${v.n1})။</div>`:'';
+  return steps([
+   L`$\tilde R_N=`+sf(R,7)+L`\ \text{cm}^{-1}$`,
+   L`$\tilde\nu=`+v.Z+'^2\\times'+sf(R,7)+L`\left(\frac1{`+v.n1+L`^2}-`+(v.n2>0?L`\frac1{`+v.n2+'^2}':'0')+L`\right)=`+sf(nu,6)+L`\ \text{cm}^{-1}$`,
+   L`$\lambda=\dfrac1{\tilde\nu}=\dfrac{1}{`+sf(nu,6)+L`\ \text{cm}^{-1}}=`+sf(1/nu)+L`\ \text{cm}=`+sf(lam,5)+L`\ \text{nm}$`,
+   L`$\nu=c\tilde\nu=2.998\times10^{10}\ \text{cm s}^{-1}\times`+sf(nu,6)+L`\ \text{cm}^{-1}=`+sf(nu*2.99792458e10)+L`\ \text{Hz}$`,
+   L`$\Delta E=hc\tilde\nu=`+sf(nu*K.hc_cm)+L`\ \text{J}=`+sf(cm2eV(nu))+L`\ \text{eV}$`],
+   L`$\lambda=`+sf(lam,5)+L`\ \text{nm},\quad\tilde\nu=`+sf(nu,6)+L`\ \text{cm}^{-1}$`)+ser; }},
+
+{id:'ion',t:17,ic:'🚀',title:'Ionization energy of a hydrogenic atom/ion',mm:'n အဆင့်ကနေ အီလက်ထရွန်ကို ∞ အထိ ဖယ်ထုတ်ဖို့ လိုတဲ့ စွမ်းအင်',
+ tags:'ionization energy He+ Li2+ ground state remove electron',
+ when:'“Calculate the ionization energy of Li²⁺ / He⁺” လိုမေးရင်။ Ground state ဆိုရင် n = 1။',
+ f:L`$$I=\frac{Z^2hc\tilde R_N}{n^2}\qquad(\text{H ground state: } I=hc\tilde R_{\rm H}=13.60\ \text{eV})$$`,
+ inp:[['Z','Z',2],['n','n (start level)',1],['M','Nucleus mass / u (0 = ∞)',4.00151]],
+ run(v){ const mu=muOf(v.M),R=K.Rinf*mu/K.me, Icm=v.Z*v.Z*R/(v.n*v.n), IJ=Icm*K.hc_cm;
+  return steps([L`$\tilde R_N=`+sf(R,7)+L`\ \text{cm}^{-1}$`,
+   L`$I/hc=\dfrac{Z^2\tilde R_N}{n^2}=\dfrac{`+v.Z+'^2\\times'+sf(R,7)+'}{'+v.n+'^2}='+sf(Icm,6)+L`\ \text{cm}^{-1}$`,
+   L`$I=`+sf(Icm,6)+L`\ \text{cm}^{-1}\times1.986\times10^{-23}\ \text{J cm}=`+sf(IJ)+L`\ \text{J}$`],
+   L`$I=`+sf(IJ/K.eV)+L`\ \text{eV}=`+sf(IJ*K.NA/1000)+L`\ \text{kJ mol}^{-1}$`); }},
+
+{id:'limit',t:17,ic:'🏁',title:'Ionization energy from a series limit',mm:'Series limit (λ သို့ ν̃) ကနေ ionization energy ရှာ',
+ tags:'series limit ionization energy convergence wavelength wavenumber',
+ when:'“The series limit is at … nm. Find the ionization energy” လိုမေးရင်။ Lower level n₁ ကနေ ionize လုပ်တဲ့ စွမ်းအင်ကို ရမယ်။',
+ f:L`$$I_{n_1}=hc\,\tilde\nu_{\rm limit}=\frac{hc}{\lambda_{\rm limit}}$$`,
+ inp:[['lam','Series limit wavelength / nm',91.18]],
+ run(v){ const nu=1e7/v.lam, E=nu*K.hc_cm;
+  return steps([L`$\tilde\nu=\dfrac1\lambda=\dfrac{1}{`+sf(v.lam*1e-7)+L`\ \text{cm}}=`+sf(nu,6)+L`\ \text{cm}^{-1}$`,
+   L`$I=hc\tilde\nu=1.986\times10^{-23}\times`+sf(nu,6)+'='+sf(E)+L`\ \text{J}$`],
+   L`$I=`+sf(E/K.eV)+L`\ \text{eV}=`+sf(E*K.NA/1000)+L`\ \text{kJ mol}^{-1}$`); }},
+
+{id:'mu',t:17,ic:'⚖️',title:'Reduced mass & Rydberg constant of an isotope',mm:'Isotope (H, D, T, ⁴He⁺ …) တစ်ခုချင်းစီရဲ့ μ နဲ့ R̃_N',
+ tags:'reduced mass isotope deuterium rydberg constant',
+ when:'“Calculate R̃ for D / the isotope shift between H and D lines” လိုမေးရင်။ (proton 1.00728 u, deuteron 2.01355 u, triton 3.01550 u)',
+ f:L`$$\mu=\frac{m_em_N}{m_e+m_N},\qquad \tilde R_N=\frac{\mu}{m_e}\tilde R_\infty$$`,
+ inp:[['M','Nucleus mass / u',2.01355]],
+ run(v){ const mu=muOf(v.M), R=K.Rinf*mu/K.me;
+  return steps([L`$m_N=`+v.M+L`\ \text{u}\times1.6605\times10^{-27}=`+sf(v.M*K.u)+L`\ \text{kg}$`,
+   L`$\mu=\dfrac{(9.109\times10^{-31})(`+sf(v.M*K.u)+L`)}{9.109\times10^{-31}+`+sf(v.M*K.u)+'}='+sf(mu,6)+L`\ \text{kg}$`,
+   L`$\tilde R_N=`+sf(mu/K.me,6)+L`\times109\,737.3=`+sf(R,8)+L`\ \text{cm}^{-1}$`],
+   L`$\mu=`+sf(mu/K.me,6)+L`\,m_e,\quad\tilde R_N=`+sf(R,8)+L`\ \text{cm}^{-1}$`); }},
+
+{id:'orb',t:18,ic:'🌀',title:'Orbital facts: nodes, mₗ, angular momentum',mm:'n နဲ့ l ပေးရင် node အရေအတွက်၊ mₗ တန်ဖိုး၊ angular momentum',
+ tags:'nodes radial angular nodal plane quantum numbers ml angular momentum degeneracy subshell shell orbital',
+ when:'“How many radial nodes does a 4d orbital have?” / “magnitude of orbital angular momentum of a 3p electron” လိုမေးရင်။',
+ f:L`$$\text{radial nodes}=n-l-1,\quad\text{angular nodes}=l,\quad |\boldsymbol l|=\{l(l+1)\}^{1/2}\hbar,\quad l_z=m_l\hbar$$`,
+ inp:[['n','n',3],['l','l (0=s, 1=p, 2=d, 3=f)',1]],
+ run(v){ if(v.l>=v.n||v.l<0) return '<div class="warn mm">l က 0 ကနေ n − 1 အထိပဲ ရမယ်။</div>';
+  const ml=[]; for(let m=-v.l;m<=v.l;m++) ml.push(m);
+  const Lm=Math.sqrt(v.l*(v.l+1));
+  return steps([
+   `Orbital: <b>${v.n}${ll[v.l]}</b>`,
+   L`$\text{radial nodes}=n-l-1=`+v.n+'-'+v.l+'-1='+(v.n-v.l-1)+'$',
+   L`$\text{angular nodes}=l=`+v.l+L`,\quad\text{total nodes}=n-1=`+(v.n-1)+'$',
+   L`$m_l=`+ml.join(',\\ ')+L`\ \Rightarrow\ 2l+1=`+(2*v.l+1)+L`\ \text{orbitals in this subshell}$`,
+   L`$\text{shell degeneracy}=n^2=`+v.n*v.n+L`\ (\text{or }2n^2=`+2*v.n*v.n+L`\text{ with spin})$`,
+   L`$|\boldsymbol l|=\{`+v.l+'('+(v.l+1)+L`)\}^{1/2}\hbar=`+sf(Lm,4)+L`\hbar=`+sf(Lm*K.hbar)+L`\ \text{J s}$`,
+   L`$l_z=m_l\hbar=`+ml.map(m=>m===0?'0':(m+L`\hbar`)).join(',\\ ')+'$'],
+   L`$`+v.n+ll[v.l]+L`:\ `+(v.n-v.l-1)+L`\ \text{radial},\ `+v.l+L`\ \text{angular nodes}$`); }},
+
+{id:'radius',t:18,ic:'📏',title:'Mean radius, most probable radius, node positions',mm:'⟨r⟩, r* (P(r) အမြင့်ဆုံးနေရာ) နဲ့ radial node ရှိတဲ့ နေရာ',
+ tags:'mean radius most probable radius radial distribution function node position bohr radius',
+ when:'“Calculate the mean radius of a 2s electron in He⁺” / “Where is the electron most likely to be found?” / “Locate the radial nodes of 3s” လိုမေးရင်။ (a ≈ a₀ = 52.9 pm လို့ ယူထားတယ်)',
+ f:L`$$\langle r\rangle_{n,l}=\frac{n^2a}{Z}\left\{1+\frac12\left[1-\frac{l(l+1)}{n^2}\right]\right\},\qquad r^*_{1s}=\frac{a}{Z},\qquad \frac{dP}{dr}=0\ \text{at}\ r^*$$`,
+ inp:[['Z','Z',1],['n','n',2],['l','l',0]],
+ run(v){ if(v.l>=v.n) return '<div class="warn mm">l &lt; n ဖြစ်ရမယ်။</div>';
+  const I=radialInfo(v.n,v.l,v.Z);
+  const nodes=I.nodes.length?I.nodes.map(r=>sf(r,4)+'a_0').join(',\\ '):L`\text{none}`;
+  return steps([
+   L`$\langle r\rangle=\dfrac{`+v.n+L`^2a_0}{`+v.Z+L`}\left\{1+\tfrac12\left[1-\dfrac{`+v.l+'('+(v.l+1)+')}{'+v.n+L`^2}\right]\right\}=`+sf(I.mean,4)+L`\,a_0=`+sf(I.mean*K.a0,4)+L`\ \text{pm}$`,
+   L`$r^*\ (\text{max of }P(r)=r^2R^2)=`+sf(I.rstar,4)+L`\,a_0=`+sf(I.rstar*K.a0,4)+L`\ \text{pm}$`+(v.l===v.n-1?L`\ \ (=n^2a_0/Z\ \text{exactly})`:''),
+   L`$\text{radial node(s) at } r=`+nodes+(I.nodes.length?L`\ =\ `+I.nodes.map(r=>sf(r*K.a0,4)).join(',\\ ')+L`\ \text{pm}`:'')+'$'],
+   L`$\langle r\rangle=`+sf(I.mean*K.a0,4)+L`\ \text{pm},\quad r^*=`+sf(I.rstar*K.a0,4)+L`\ \text{pm}$`)+
+   '<div class="small mm">💡 Node နေရာအတိအကျကို exam မှာ R(r) = 0 ထားပြီး polynomial ကို ဖြေရှင်းရတယ် (ဥပမာ 2s: 2 − r/a₀ = 0 → r = 2a₀)။</div>'; }},
+
+{id:'prob',t:18,ic:'🎲',title:'Probability of finding a 1s electron in a small volume',mm:'r နေရာမှာ δV ထုထည်သေးလေးထဲ 1s electron တွေ့နိုင်ခြေ',
+ tags:'probability density small volume 1s nucleus psi squared',
+ when:'“Probability that the 1s electron is found inside a volume of 1.0 pm³ at the nucleus / at r = a₀” လိုမေးရင်။',
+ f:L`$$P=\psi^2\delta V=\frac{Z^3}{\pi a_0^3}e^{-2Zr/a_0}\,\delta V$$`,
+ inp:[['Z','Z',1],['r','r / pm (0 = nucleus)',0],['dV','δV / pm³',1]],
+ run(v){ const a=K.a0, p2=Math.pow(v.Z,3)/(Math.PI*a*a*a)*Math.exp(-2*v.Z*v.r/a), P=p2*v.dV;
+  return steps([L`$\psi^2=\dfrac{`+v.Z+L`^3}{\pi(52.92\ \text{pm})^3}e^{-2(`+v.Z+')('+v.r+L`)/52.92}=`+sf(p2)+L`\ \text{pm}^{-3}$`,
+   L`$P=\psi^2\delta V=`+sf(p2)+'\\times'+v.dV+'='+sf(P)+'$'],L`$P=`+sf(P)+'$'); }},
+
+{id:'term',t:21,ic:'🔤',title:'Term symbols, J levels & spin–orbit splitting',mm:'L, S ကနေ J တန်ဖိုး၊ term symbol၊ 2J+1 နဲ့ spin–orbit energy',
+ tags:'term symbol J levels multiplicity spin orbit coupling hund rule russell saunders fine structure landé interval',
+ when:'“Give the levels of a ³P term” / “Which level is lowest?” / “Calculate the spin–orbit splitting” လိုမေးရင်။ Electron တစ်လုံးတည်း (ဥပမာ Na 3p) ဆိုရင် L = l, S = ½။',
+ f:L`$$J=L+S,\,L+S-1,\dots,|L-S|,\qquad {}^{2S+1}\{L\}_J,\qquad E_J=\tfrac12hc\tilde A\{J(J+1)-L(L+1)-S(S+1)\}$$`,
+ inp:[['L','L (0=S,1=P,2=D,3=F)',1],['S','S (0, 0.5, 1, 1.5 …)',1],['A','Ã / cm⁻¹ (optional, 0 = skip)',0],['half','Subshell filling',1,[[1,'less than half full'],[2,'more than half full']]]],
+ run(v){ const Js=[]; for(let J=Math.abs(v.L-v.S);J<=v.L+v.S+1e-9;J++) Js.push(J);
+  const mult=2*v.S+1, Lc=LL[v.L];
+  const syms=Js.map(J=>'^{'+mult+'}\\mathrm{'+Lc+'}_{'+fr(J)+'}');
+  const st=[L`$2S+1=`+mult+L`,\quad L=`+v.L+L`\Rightarrow\ \mathrm{`+Lc+'}$',
+   L`$J=L+S,\dots,|L-S|=`+Js.map(fr).join(',\\ ')+'$',
+   L`$\text{Levels: }`+syms.join(',\\ ')+'$',
+   L`$\text{Degeneracy }2J+1:\ `+Js.map(J=>(2*J+1)).join(',\\ ')+L`\quad(\text{total}=(2L+1)(2S+1)=`+(2*v.L+1)*mult+')$'];
+  if(v.A){ const E=Js.map(J=>0.5*v.A*(J*(J+1)-v.L*(v.L+1)-v.S*(v.S+1)));
+   st.push(L`$E_J/hc:\ `+Js.map((J,i)=>'J='+fr(J)+':\\ '+sf(E[i],4)+L`\ \text{cm}^{-1}`).join(',\\ ')+'$');
+   if(Js.length>1) st.push(L`$\text{Splitting (Landé interval rule) }E_J-E_{J-1}=\tilde AJ:\ `+Js.slice(1).map(J=>sf(v.A*J,4)).join(',\\ ')+L`\ \text{cm}^{-1}$`); }
+  const low = v.half==2? Js[Js.length-1]:Js[0];
+  st.push('<span class="mm">Hund’s rule 3: '+(v.half==2?'half ထက်များ → J အကြီးဆုံးက အနိမ့်ဆုံး':'half ထက်နည်း → J အငယ်ဆုံးက အနိမ့်ဆုံး')+'</span>');
+  return steps(st,L`$\text{Lowest level: }{}^{`+mult+'}\\mathrm{'+Lc+'}_{'+fr(low)+'}$'); }},
+
+{id:'sel',t:21,ic:'🚦',title:'Selection rule checker (one-electron atom)',mm:'Orbital တစ်ခုကနေ တစ်ခု ကူးတာ allowed လား forbidden လား',
+ tags:'selection rules allowed forbidden transition delta l photon angular momentum',
+ when:'“Which of the following transitions are allowed: 2s→1s, 2p→1s, 3d→2s…?” လိုမေးရင်။',
+ f:L`$$\Delta l=\pm1,\qquad \Delta m_l=0,\pm1,\qquad \Delta n\ \text{any}$$`,
+ inp:[['n1','Upper n',3],['l1','Upper l',2],['n2','Lower n',2],['l2','Lower l',1]],
+ run(v){ if(v.l1>=v.n1||v.l2>=v.n2) return '<div class="warn mm">l &lt; n ဖြစ်ရမယ်။</div>';
+  const dl=v.l2-v.l1, ok=Math.abs(dl)===1;
+  const nu = v.n1!==v.n2? K.RH*Math.abs(1/(v.n2*v.n2)-1/(v.n1*v.n1)) : 0;
+  return steps([`${v.n1}${ll[v.l1]} → ${v.n2}${ll[v.l2]}`, L`$\Delta l=`+v.l2+'-'+v.l1+'='+dl+'$',
+   ok?'<span class="mm">Δl = ±1 ဖြစ်တဲ့အတွက် allowed ✅ (photon က angular momentum 1 ယူသွားလို့ l က 1 ပဲ ပြောင်းရမယ်)</span>':'<span class="mm">Δl ≠ ±1 ဖြစ်တဲ့အတွက် forbidden ❌</span>',
+   nu? L`$\text{If it occurs (H): }\tilde\nu=`+sf(nu,6)+L`\ \text{cm}^{-1},\ \lambda=`+sf(1e7/nu,5)+L`\ \text{nm}$`:'<span class="mm">n တူနေလို့ H atom မှာ ΔE ≈ 0</span>'],
+   ok?'Allowed ✅':'Forbidden ❌'); }},
+
+{id:'lcao',t:23,ic:'🤝',title:'LCAO: normalization & energies with overlap S',mm:'Overlap S ပါတဲ့ bonding / antibonding orbital ရဲ့ N နဲ့ E',
+ tags:'lcao normalization constant overlap integral bonding antibonding energy h2+ alpha beta',
+ when:'“Normalize ψ = A + B given S” / “Show that the antibonding orbital is more antibonding than the bonding orbital is bonding” လိုမေးရင်။',
+ f:L`$$\psi_\pm=N_\pm(\chi_A\pm\chi_B),\quad N_\pm=\frac{1}{\{2(1\pm S)\}^{1/2}},\quad E_\pm=\frac{\alpha\pm\beta}{1\pm S}$$`,
+ inp:[['a','α / eV',-13.6],['b','β / eV',-10],['S','S',0.59]],
+ run(v){ const Np=1/Math.sqrt(2*(1+v.S)), Nm=1/Math.sqrt(2*(1-v.S)), Ep=(v.a+v.b)/(1+v.S), Em=(v.a-v.b)/(1-v.S);
+  return steps([L`$N_+=\dfrac1{\sqrt{2(1+`+v.S+')}}='+sf(Np,4)+L`,\qquad N_-=\dfrac1{\sqrt{2(1-`+v.S+')}}='+sf(Nm,4)+'$',
+   L`$E_+=\dfrac{\alpha+\beta}{1+S}=\dfrac{`+v.a+'+('+v.b+')}{1+'+v.S+'}='+sf(Ep,4)+L`\ \text{eV}$`,
+   L`$E_-=\dfrac{\alpha-\beta}{1-S}=\dfrac{`+v.a+'-('+v.b+')}{1-'+v.S+'}='+sf(Em,4)+L`\ \text{eV}$`,
+   L`$E_\pm-\alpha=\pm\dfrac{\beta-S\alpha}{1\pm S}:\quad E_+-\alpha=`+sf(Ep-v.a,4)+L`\ \text{eV},\quad E_--\alpha=+`+sf(Em-v.a,4)+L`\ \text{eV}$`],
+   (v.b-v.S*v.a)<0?'<span class="mm">1 − S &lt; 1 + S ဖြစ်လို့ antibonding က α ထက် တက်တာ (|E₋ − α|) က bonding ကျတာ (|E₊ − α|) ထက် ပိုများတယ် → antibonding is more antibonding than bonding is bonding ✅</span>':'<span class="mm">β − Sα &gt; 0 ဖြစ်နေလို့ bonding orbital က α အောက် မရောက်ဘူး — β ကို ပိုအနုတ်ကြီးအောင် ထည့်ပါ (|β| &gt; S|α|)။</span>'); }},
+
+{id:'mo',t:24,ic:'🧲',title:'Diatomic MO configuration & bond order',mm:'Molecule ရွေးရင် electron configuration, bond order, unpaired electron, magnetic',
+ tags:'bond order mo diagram configuration paramagnetic diamagnetic unpaired o2 n2 homonuclear heteronuclear co no',
+ when:'“Give the ground-state configuration of O₂⁻ and its bond order” / “Is B₂ paramagnetic?” လိုမေးရင်။',
+ f:L`$$b=\tfrac12(N-N^*)$$`,
+ inp:[['sp','Species',12,'species']],
+ run(v){ const [nm,a,b,q]=SPECIES[v.sp]; const d=diatomic(a,b,q);
+  return steps([`<b>${nm}</b>: electrons = ${ZOF[a]} + ${ZOF[b]} ${q>0?'− '+q:q<0?'+ '+(-q):''} = ${d.ne}`,
+   '<span class="mm">'+(d.nType?'Electron ≤ 14 (Li₂–N₂ ပုံစံ): π2p က σ2p အောက်မှာ':'Electron > 14 (O₂–Ne₂ ပုံစံ): σ2p က π2p အောက်မှာ')+'</span>',
+   '$'+d.cfg+'$',
+   L`$N=`+d.nb+L`\ (\text{bonding}),\ N^*=`+d.na+L`\ (\text{antibonding})\Rightarrow b=\tfrac12(`+d.nb+'-'+d.na+')='+fr(d.bo)+'$',
+   `Unpaired electrons = ${d.unp} → <b>${d.unp?'paramagnetic':'diamagnetic'}</b>`],
+   L`$b=`+fr(d.bo)+'$, '+(d.unp?'paramagnetic':'diamagnetic'))+'<div class="svgbox">'+moSVG(d,nm)+'</div>'; }},
+
+{id:'pes',t:24,ic:'💡',title:'Photoelectron spectroscopy',mm:'Photon energy နဲ့ ထွက်လာတဲ့ electron kinetic energy ကနေ ionization energy',
+ tags:'photoelectron spectroscopy pes kinetic energy ionization energy he lamp 21.21 eV speed koopmans',
+ when:'“He(I) radiation 58.4 nm (21.21 eV) ejects electrons with KE … Find the ionization energy” လိုမေးရင်။ KE မသိဘဲ speed ပေးရင် v ထည့်ပါ။',
+ f:L`$$h\nu=\tfrac12m_ev^2+I_i$$`,
+ inp:[['lam','Photon wavelength / nm',58.4],['KE','Kinetic energy / eV (0 = use speed)',5.0],['v','Speed / m s⁻¹ (if KE = 0)',0]],
+ run(v){ const hv=1239.84198/v.lam; const KE=v.KE>0?v.KE:0.5*K.me*v.v*v.v/K.eV; const I=hv-KE;
+  return steps([L`$h\nu=\dfrac{hc}{\lambda}=\dfrac{1239.84\ \text{eV nm}}{`+v.lam+L`\ \text{nm}}=`+sf(hv,5)+L`\ \text{eV}$`,
+   v.KE>0?L`$E_k=`+v.KE+L`\ \text{eV}$`:L`$E_k=\tfrac12m_ev^2=\tfrac12(9.109\times10^{-31})(`+sf(v.v)+L`)^2=`+sf(KE,5)+L`\ \text{eV}$`,
+   L`$I=h\nu-E_k=`+sf(hv,5)+'-'+sf(KE,5)+'='+sf(I,5)+L`\ \text{eV}$`],L`$I=`+sf(I,5)+L`\ \text{eV}$`); }},
+
+{id:'hetero',t:25,ic:'⚖️',title:'Heteronuclear 2×2 secular determinant',mm:'α_A, α_B, β ကနေ MO energy နဲ့ coefficient (polar bond)',
+ tags:'heteronuclear secular determinant polar bond coefficients alpha beta variation principle hf',
+ when:'“Solve the secular determinant for HF-type MOs (S = 0)” / “Which atom contributes more to the bonding orbital?” လိုမေးရင်။',
+ f:L`$$\begin{vmatrix}\alpha_A-E&\beta\\\beta&\alpha_B-E\end{vmatrix}=0\ \Rightarrow\ E_\pm=\tfrac12(\alpha_A+\alpha_B)\pm\tfrac12\{(\alpha_A-\alpha_B)^2+4\beta^2\}^{1/2}$$`,
+ inp:[['aA','α_A / eV (e.g. H 1s: −13.6)',-13.6],['aB','α_B / eV (e.g. F 2p: −18.6)',-18.6],['b','β / eV',-1.0]],
+ run(v){ const m=(v.aA+v.aB)/2, rt=Math.sqrt((v.aA-v.aB)**2+4*v.b*v.b); const Eb=m-rt/2, Ea=m+rt/2;
+  const co=E=>{const rB=(E-v.aA)/v.b; const cA=1/Math.sqrt(1+rB*rB); return [cA,rB*cA];};
+  const [ca,cb]=co(Eb), [ca2,cb2]=co(Ea);
+  return steps([L`$(\alpha_A-E)(\alpha_B-E)-\beta^2=0$`,
+   L`$E=\tfrac12(`+v.aA+'+('+v.aB+L`))\pm\tfrac12\sqrt{(`+v.aA+'-('+v.aB+'))^2+4('+v.b+')^2}='+sf(m,4)+'\\pm'+sf(rt/2,4)+'$',
+   L`$E_{\rm bonding}=`+sf(Eb,4)+L`\ \text{eV},\quad E_{\rm antibonding}=`+sf(Ea,4)+L`\ \text{eV}$`,
+   L`$\psi_{\rm b}=`+sf(ca,3)+L`\chi_A`+(cb>=0?'+':'')+sf(cb,3)+L`\chi_B\quad(`+Math.round(ca*ca*100)+L`\%\ A,\ `+Math.round(cb*cb*100)+L`\%\ B)$`,
+   L`$\psi_{\rm a}=`+sf(ca2,3)+L`\chi_A`+(cb2>=0?'+':'')+sf(cb2,3)+L`\chi_B$`],
+   '<span class="mm">Bonding orbital မှာ α ပိုနိမ့်တဲ့ (electronegative ပိုများတဲ့) atom က ပိုပါဝင်တယ်။</span>'); }},
+
+{id:'en',t:25,ic:'🧭',title:'Electronegativity (Pauling & Mulliken)',mm:'Bond dissociation energy (Pauling) သို့ I နဲ့ Eea (Mulliken) ကနေ χ',
+ tags:'electronegativity pauling mulliken dissociation energy ionization electron affinity',
+ when:'“Use bond dissociation energies to find |χ_H − χ_Cl|” / “Mulliken electronegativity of F from I and Eea” လိုမေးရင်။ Pauling mode မှာ D တွေ eV နဲ့ထည့်ပါ (kJ/mol ÷ 96.485)။',
+ f:L`$$|\chi_A-\chi_B|=\{D_0(AB)-\tfrac12[D_0(AA)+D_0(BB)]\}^{1/2},\quad \chi_M=\tfrac12(I+E_{ea}),\quad \chi_P=1.35\chi_M^{1/2}-1.37$$`,
+ inp:[['mode','Mode',2,[[1,'Pauling (D₀ values)'],[2,'Mulliken (I, Eea)']]],['p1','Pauling: D₀(AB) / eV  ·  Mulliken: I / eV',17.42],['p2','Pauling: D₀(AA) / eV  ·  Mulliken: Eea / eV',3.40],['p3','Pauling: D₀(BB) / eV',0]],
+ run(v){ if(v.mode==1){ const ex=v.p1-0.5*(v.p2+v.p3);
+   if(ex<0) return '<div class="warn">D₀(AB) − ½[D₀(AA)+D₀(BB)] is negative — check the inputs.</div>';
+   return steps([L`$\Delta=D_0(AB)-\tfrac12[D_0(AA)+D_0(BB)]=`+v.p1+L`-\tfrac12(`+v.p2+'+'+v.p3+')='+sf(ex,4)+L`\ \text{eV}$`],L`$|\chi_A-\chi_B|=\sqrt{`+sf(ex,4)+'}='+sf(Math.sqrt(ex),3)+'$'); }
+  const cm=0.5*(v.p1+v.p2), cp=1.35*Math.sqrt(cm)-1.37;
+  return steps([L`$\chi_M=\tfrac12(I+E_{ea})=\tfrac12(`+v.p1+'+'+v.p2+')='+sf(cm,4)+'$',L`$\chi_P=1.35\sqrt{`+sf(cm,4)+'}-1.37='+sf(cp,3)+'$'],L`$\chi_M=`+sf(cm,4)+L`,\ \chi_P\approx`+sf(cp,3)+'$'); }},
+
+{id:'huckel',t:26,ic:'🐝',title:'Hückel calculator (linear / cyclic polyenes)',mm:'Carbon အရေအတွက်နဲ့ π electron ကနေ energy level, E_π, delocalization energy',
+ tags:'huckel ethene butadiene benzene allyl cyclobutadiene delocalization energy pi binding energy homo lumo secular determinant',
+ when:'“Hückel energies of butadiene / benzene / allyl cation; π-electron binding energy; delocalization energy; HOMO–LUMO gap” လိုမေးရင်။ (ethene: linear 2, allyl: linear 3, butadiene: linear 4, hexatriene: linear 6, cyclobutadiene: cyclic 4, benzene: cyclic 6)',
+ f:L`$$\text{linear: }E_k=\alpha+2\beta\cos\frac{k\pi}{N+1}\qquad\text{cyclic: }E_k=\alpha+2\beta\cos\frac{2\pi k}{N}$$`,
+ inp:[['type','Type',1,[[1,'linear chain'],[2,'ring (cyclic)']]],['N','Number of C atoms N',4],['ne','Number of π electrons',4]],
+ run(v){ const type=v.type==2?'cyclic':'linear'; if(v.N<2||v.N>12||(type==='cyclic'&&v.N<3)) return '<div class="warn">N = 2–12 (ring: 3–12)</div>';
+  const H=huckel(type,v.N,v.ne); if(H.over) return '<div class="warn mm">Electron များလွန်းတယ် (အများဆုံး 2N)။</div>';
+  const lv=H.gr.map(g=>eTeX(g.x)+(g.d>1?L`\ (\times`+g.d+')':'')+L`\ [`+g.e+L`\,e^-]`).join(L`\\`);
+  const st=[];
+  if(v.N<=6) st.push(L`$$`+secularTeX(type,v.N)+'$$');
+  st.push(L`$$\begin{aligned}`+H.gr.map(g=>L`&E=`+eTeX(g.x)+(g.d>1?L`\ (\text{doubly degenerate})`:'')+L`&&`+g.e+L`\ e^-`).join(L`\\`)+L`\end{aligned}$$`);
+  st.push(L`$E_\pi=\sum n_iE_i=`+v.ne+L`\alpha+`+sf(H.sum,4)+L`\beta$`);
+  st.push(L`$E_\pi^{\rm loc}=`+(H.loc/2)+L`\ \text{ethene-like bonds}\times(2\alpha+2\beta)`+(v.ne-H.loc>0?'+'+(v.ne-H.loc)+L`\alpha`:'')+'='+v.ne+L`\alpha+`+H.loc+L`\beta$`);
+  st.push(L`$E_{\rm deloc}=E_\pi-E_\pi^{\rm loc}=`+sf(H.deloc,4)+L`\beta$`);
+  st.push(L`$\pi\text{-bond formation energy }E_{\rm bf}=E_\pi-N_e\alpha=`+sf(H.sum,4)+L`\beta$`);
+  if(H.homo&&H.lumo) st.push(L`$\text{HOMO: }`+eTeX(H.homo.x)+L`,\ \text{LUMO: }`+eTeX(H.lumo.x)+L`,\ \Delta E=`+sf(Math.abs(H.homo.x-H.lumo.x),4)+L`|\beta|$`);
+  return steps(st,L`$E_\pi=`+v.ne+L`\alpha+`+sf(H.sum,4)+L`\beta,\quad E_{\rm deloc}=`+sf(H.deloc,4)+L`\beta$`)+'<div class="svgbox">'+huckelSVG(H,(type==='cyclic'?'Ring':'Chain')+' C'+v.N+', '+v.ne+' π e⁻')+'</div>'; }}
+];
+function steps(arr,ans){ return '<ol class="steps">'+arr.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+(ans?'<div class="ans">✨ '+ans+'</div>':''); }
+
+/* formula map for home */
+const MAP=[
+ ['Z, n₁, n₂','λ, ν̃, ν of a line','line'],['Z, n','Eₙ','energy'],['Z (ground state)','Ionization energy','ion'],['Series limit λ','Ionization energy','limit'],
+ ['Isotope mass','μ, R̃_N','mu'],['n, l','# nodes, mₗ, |l|','orb'],['Z, n, l','⟨r⟩, r*, node positions','radius'],['r, δV','Probability (1s)','prob'],
+ ['L, S (, Ã)','J levels, term symbol, splitting','term'],['Two orbitals','Allowed / forbidden?','sel'],['α, β, S','N±, E±','lcao'],['Molecule','Configuration, bond order, magnetism','mo'],
+ ['λ_photon, E_k or v','Ionization energy (PES)','pes'],['α_A, α_B, β','E±, coefficients','hetero'],['D₀ values / I, Eea','Electronegativity','en'],['N carbons, π e⁻','Hückel E, E_π, E_deloc, HOMO–LUMO','huckel']
+];
+
+/* ===================== FLASHCARDS ===================== */
+const CARDS=[
+{t:17,term:'Hydrogenic atom',en:'A one-electron atom or ion of atomic number Z (H, He⁺, Li²⁺, …).',mm:'အီလက်ထရွန် တစ်လုံးတည်းပဲ ရှိတဲ့ atom သို့မဟုတ် ion။ Schrödinger equation ကို အတိအကျ ဖြေရှင်းလို့ရတယ်။',
+ f:L`E_n=-\frac{Z^2hc\tilde R_N}{n^2},\quad n=1,2,\dots`,sym:L`$Z$ = atomic number; $n$ = principal quantum number; $\tilde R_N$ = Rydberg constant of the atom; $h$ = Planck constant; $c$ = speed of light`,ex:'He⁺ (Z = 2), n = 1: E₁ = −4 × 13.6 eV = −54.4 eV'},
+{t:17,term:'Principal quantum number n',en:'The quantum number that fixes the energy of a hydrogenic atom (and the shell); n = 1, 2, 3, …',mm:'စွမ်းအင်နဲ့ shell ကို ဆုံးဖြတ်တဲ့ quantum number။ n တူရင် l မတူလည်း စွမ်းအင်တူ (degenerate) — degeneracy n²။',
+ f:L`E_n\propto-\frac1{n^2},\qquad g_n=n^2`,sym:L`$E_n$ = energy of level n; $g_n$ = degeneracy (number of orbitals)`,ex:'n = 2 → 2s + three 2p = 4 orbitals (n² = 4)'},
+{t:17,term:'Rydberg constant',en:'The constant that sets the energy scale of hydrogenic atoms; it depends on the reduced mass.',mm:'Hydrogenic atom တွေရဲ့ စွမ်းအင်အရွယ်အစားကို သတ်မှတ်တဲ့ constant။ Nucleus ပေါ်မူတည်ပြီး နည်းနည်းကွာတယ်။',
+ f:L`\tilde R_\infty=\frac{m_ee^4}{8\varepsilon_0^2h^3c},\qquad \tilde R_N=\frac{\mu}{m_e}\tilde R_\infty`,sym:L`$m_e$ = electron mass; $e$ = elementary charge; $\varepsilon_0$ = vacuum permittivity; $\mu$ = reduced mass`,ex:'R̃∞ = 109 737 cm⁻¹, R̃_H = 109 677 cm⁻¹'},
+{t:17,term:'Reduced mass μ',en:'The effective mass of the electron when the nucleus is not infinitely heavy.',mm:'Nucleus မငြိမ်ဘဲ နည်းနည်းလှုပ်တာကို ထည့်တွက်တဲ့ electron ရဲ့ ထိရောက်တဲ့ mass။',
+ f:L`\mu=\frac{m_em_N}{m_e+m_N}`,sym:L`$m_e$ = electron mass; $m_N$ = nucleus mass`,ex:'H: μ = 0.999 46 mₑ, so R̃_H is slightly smaller than R̃∞'},
+{t:17,term:'Ionization energy I',en:'The minimum energy needed to remove an electron from the ground state of an atom to infinity.',mm:'Ground state ကနေ electron ကို အဝေးဆုံး (n = ∞) ထိ ဖယ်ထုတ်ဖို့ လိုတဲ့ အနည်းဆုံး စွမ်းအင်။',
+ f:L`I=hc\tilde R_{\rm H}\ (\text{H}),\qquad I=\frac{Z^2hc\tilde R_N}{n^2}`,sym:L`$h$, $c$ = constants; $\tilde R$ = Rydberg constant; $Z$ = atomic number; $n$ = starting level`,ex:'H: I = 13.6 eV; He⁺: 54.4 eV'},
+{t:17,term:'Bohr radius a₀',en:'The natural unit of length for atoms; the most probable radius of an H 1s electron.',mm:'Atom ရဲ့ အလျား unit။ H 1s electron ကို အများဆုံး တွေ့နိုင်တဲ့ အကွာအဝေး။',
+ f:L`a_0=\frac{4\pi\varepsilon_0\hbar^2}{m_ee^2}=52.9\ \text{pm}`,sym:L`$\varepsilon_0$ = vacuum permittivity; $\hbar=h/2\pi$; $m_e$ = electron mass; $e$ = charge`,ex:'He⁺ 1s: r* = a₀/2 = 26.5 pm'},
+{t:17,term:'Quantum numbers l and mₗ',en:'l (orbital angular momentum quantum number) = 0 … n−1; mₗ (magnetic quantum number) = −l … +l.',mm:'l က orbital ရဲ့ angular momentum (ပုံသဏ္ဌာန်) ကို၊ mₗ က z-ဝင်ရိုးပေါ် projection (direction) ကို ပြတယ်။',
+ f:L`|\boldsymbol l|=\{l(l+1)\}^{1/2}\hbar,\qquad l_z=m_l\hbar`,sym:L`$l$ = 0, 1, …, n−1; $m_l$ = l, l−1, …, −l; $\hbar$ = h/2π`,ex:'p electron: |l| = √2 ħ; mₗ = −1, 0, +1'},
+{t:17,term:'Shell and subshell',en:'Shell: all orbitals with the same n. Subshell: orbitals with the same n and l.',mm:'n တူတဲ့ orbital အားလုံး = shell (K, L, M…)၊ n နဲ့ l နှစ်ခုလုံးတူတာ = subshell (s, p, d…)။',
+ f:L`\text{subshell: }2l+1\ \text{orbitals},\quad\text{shell: }n^2\ \text{orbitals}`,sym:L`$l$ = 0 (s), 1 (p), 2 (d), 3 (f); $n$ = shell`,ex:'M shell (n = 3): 3s, 3p, 3d → 1 + 3 + 5 = 9 orbitals'},
+
+{t:18,term:'Atomic orbital',en:'A one-electron wavefunction of an electron in an atom.',mm:'Atom ထဲက electron တစ်လုံးရဲ့ wavefunction။ ψ² က electron တွေ့နိုင်ခြေ density ပါ။',
+ f:L`\psi_{n,l,m_l}(r,\theta,\phi)=R_{n,l}(r)\,Y_{l,m_l}(\theta,\phi)`,sym:L`$R_{n,l}$ = radial wavefunction; $Y_{l,m_l}$ = spherical harmonic; $r,\theta,\phi$ = spherical polar coordinates`,ex:L`H 1s: $\psi=(1/\pi a_0^3)^{1/2}e^{-r/a_0}$`},
+{t:18,term:'Radial node',en:'A spherical surface where the radial wavefunction R(r) passes through zero.',mm:'R(r) = 0 ဖြစ်ပြီး sign ပြောင်းတဲ့ စက်လုံးမျက်နှာပြင်။ အရေအတွက် = n − l − 1။',
+ f:L`\text{number of radial nodes}=n-l-1`,sym:L`$n$ = principal, $l$ = orbital angular momentum quantum number`,ex:'2s: R ∝ (2 − r/a₀) → node at r = 2a₀; 3s has 2 radial nodes'},
+{t:18,term:'Angular node (nodal plane)',en:'A plane (or cone) where the angular part Y(θ,φ) is zero.',mm:'Angular part Y = 0 ဖြစ်တဲ့ plane (သို့ cone)။ အရေအတွက် = l။',
+ f:L`\text{number of angular nodes}=l,\qquad\text{total nodes}=n-1`,sym:L`$l$ = orbital angular momentum quantum number`,ex:'2pz: xy plane is a nodal plane (z = 0)'},
+{t:18,term:'Radial distribution function P(r)',en:'P(r)dr is the probability of finding the electron in a thin shell of radius r and thickness dr.',mm:'r နဲ့ r + dr ကြား အခွံပါးလေးထဲမှာ electron တွေ့နိုင်ခြေ။ ψ² (တစ်နေရာ) နဲ့ မတူ — r² ကြောင့် nucleus မှာ 0။',
+ f:L`P(r)=r^2R(r)^2;\quad\text{s orbitals: }P(r)=4\pi r^2\psi^2`,sym:L`$r$ = distance from nucleus; $R(r)$ = radial wavefunction; $\psi$ = wavefunction`,ex:'H 1s: P(r) = (4r²/a₀³)e^(−2r/a₀), maximum at r = a₀'},
+{t:18,term:'Most probable radius r*',en:'The radius at which the radial distribution function has its maximum.',mm:'P(r) အမြင့်ဆုံးဖြစ်တဲ့ r (dP/dr = 0 ထားရှာ)။',
+ f:L`r^*_{1s}=\frac{a_0}{Z}\qquad(\text{for }l=n-1:\ r^*=n^2a_0/Z)`,sym:L`$a_0$ = Bohr radius; $Z$ = atomic number`,ex:'H 1s: 52.9 pm; He⁺ 1s: 26.5 pm'},
+{t:18,term:'Mean radius ⟨r⟩',en:'The expectation value of r for an electron in an orbital.',mm:'Electron ရဲ့ nucleus ကနေ ပျမ်းမျှ အကွာအဝေး (expectation value)။ r* နဲ့ မတူ။',
+ f:L`\langle r\rangle_{n,l}=\frac{n^2a_0}{Z}\left\{1+\frac12\left[1-\frac{l(l+1)}{n^2}\right]\right\}`,sym:L`$n$, $l$ = quantum numbers; $a_0$ = Bohr radius; $Z$ = atomic number`,ex:'H 1s: ⟨r⟩ = 3a₀/2 = 79.4 pm'},
+
+{t:21,star:1,term:'Pauli exclusion principle',en:'No more than two electrons may occupy any given orbital, and if two do occupy one orbital, their spins must be paired.',mm:'Orbital တစ်ခုမှာ electron နှစ်လုံးထက် မပိုရ။ နှစ်လုံးရှိရင် spin ဆန့်ကျင်ဘက် (↑↓, paired) ဖြစ်ရမယ်။ (Quantum number ၄ ခုလုံး တူတဲ့ electron နှစ်လုံး မရှိနိုင်။)',
+ f:L`\psi(1,2)=\psi_{1s}(1)\psi_{1s}(2)\times\frac{1}{\sqrt2}\{\alpha(1)\beta(2)-\beta(1)\alpha(2)\}`,sym:L`$\psi(1,2)$ = total wavefunction of electrons 1 and 2; $\psi_{1s}$ = 1s orbital; $\alpha$ = spin up (mₛ = +½); $\beta$ = spin down (mₛ = −½); $1/\sqrt2$ = normalization`,ex:'He 1s²: the two 1s electrons must be ↑↓ — a third electron (Li) must go into 2s'},
+{t:21,star:1,term:'Pauli principle (general form)',en:'When the labels of any two identical fermions are exchanged, the total wavefunction changes sign; for bosons it does not change sign.',mm:'Fermion (electron လို) တူနှစ်ခုရဲ့ label ကို လဲလိုက်ရင် total wavefunction က sign ပြောင်း (antisymmetric)၊ boson ဆိုရင် sign မပြောင်း (symmetric)။',
+ f:L`\psi(2,1)=-\psi(1,2)\ (\text{fermions}),\qquad\psi(2,1)=+\psi(1,2)\ (\text{bosons})`,sym:L`$\psi(1,2)$ = total (space × spin) wavefunction; $1,2$ = labels of the two particles`,ex:'Electrons (s = ½) are fermions → exclusion principle follows; photons (s = 1) are bosons'},
+{t:21,term:'Spectral series (Rydberg formula)',en:'Groups of lines in the hydrogen spectrum that end on the same lower level n₁.',mm:'Lower level n₁ တူတဲ့ line အုပ်စု။ n₁ = 1 Lyman (UV), 2 Balmer (visible), 3 Paschen (IR), 4 Brackett, 5 Pfund။',
+ f:L`\tilde\nu=\tilde R_{\rm H}\left(\frac1{n_1^2}-\frac1{n_2^2}\right)`,sym:L`$\tilde\nu$ = wavenumber; $\tilde R_{\rm H}$ = 109 677 cm⁻¹; $n_1$ = lower, $n_2$ = upper level ($n_2>n_1$)`,ex:'Balmer 3 → 2: ν̃ = 15 233 cm⁻¹, λ = 656.5 nm (red Hα)'},
+{t:21,term:'Selection rules',en:'Rules stating which spectroscopic transitions are allowed (non-zero transition dipole moment).',mm:'ဘယ် transition တွေ ဖြစ်နိုင် (allowed) လဲ ပြတဲ့ စည်းမျဉ်း။ Photon မှာ angular momentum 1 ရှိလို့ l က ±1 ပဲ ပြောင်းနိုင်တယ်။',
+ f:L`\Delta l=\pm1,\quad\Delta m_l=0,\pm1;\ \ \text{many-e}^-:\ \Delta S=0,\ \Delta L=0,\pm1,\ \Delta J=0,\pm1\ (J=0\not\leftrightarrow J=0)`,sym:L`$l$, $m_l$ = orbital quantum numbers; $S$, $L$, $J$ = total spin, orbital, total angular momentum`,ex:'2p → 1s allowed; 2s → 1s forbidden; 3d → 2s forbidden'},
+{t:21,term:'Term symbol',en:'A label that gives the total spin, total orbital and total angular momentum of an atomic state.',mm:'Atom state တစ်ခုရဲ့ S, L, J ကို တစ်ခါတည်း ပြတဲ့ သင်္ကေတ။',
+ f:L`{}^{2S+1}\{L\}_J,\qquad J=L+S,\,L+S-1,\dots,|L-S|`,sym:L`$2S+1$ = multiplicity; $L$ = total orbital angular momentum (S, P, D, F for 0, 1, 2, 3); $J$ = total angular momentum`,ex:'Na ground state ²S₁/₂; Na 3p: ²P₃/₂ and ²P₁/₂'},
+{t:21,term:'Spin–orbit coupling',en:'The interaction between the spin magnetic moment and the magnetic field arising from the orbital angular momentum.',mm:'Spin magnetic moment နဲ့ orbital လှုပ်ရှားမှုကြောင့် ဖြစ်တဲ့ magnetic field တို့ အပြန်အလှန် သက်ရောက်မှု → level တွေ ခွဲထွက် (fine structure)။',
+ f:L`E_{l,s,j}=\tfrac12hc\tilde A\{j(j+1)-l(l+1)-s(s+1)\}`,sym:L`$\tilde A$ = spin–orbit coupling constant (cm⁻¹); $j$, $l$, $s$ = total, orbital, spin angular momentum quantum numbers`,ex:'Na D lines 589.0 and 589.6 nm (²P₃/₂, ²P₁/₂ → ²S₁/₂)'},
+{t:21,term:'Multiplicity',en:'The value of 2S + 1: the number of possible orientations of the total spin.',mm:'2S + 1 တန်ဖိုး။ 1 = singlet, 2 = doublet, 3 = triplet။',
+ f:L`\text{multiplicity}=2S+1`,sym:L`$S$ = total spin quantum number`,ex:'Two paired electrons S = 0 → singlet; two parallel S = 1 → triplet'},
+{t:21,term:'Hund’s rules',en:'Rules for the lowest-energy term of a configuration.',mm:'① S အကြီးဆုံး (multiplicity အမြင့်ဆုံး) က အနိမ့်ဆုံး ② S တူရင် L အကြီးဆုံးက အနိမ့်ဆုံး ③ subshell half ထက်နည်းရင် J အငယ်ဆုံး၊ half ထက်များရင် J အကြီးဆုံးက အနိမ့်ဆုံး။',
+ f:L`\text{lowest: max }S\ \to\ \text{max }L\ \to\ J_{\min}\ (<\tfrac12\text{ full})\ /\ J_{\max}\ (>\tfrac12\text{ full})`,sym:L`$S$, $L$, $J$ = total spin, orbital, total angular momentum`,ex:'C (2p²): ground level ³P₀; O (2p⁴): ³P₂'},
+{t:21,term:'Russell–Saunders (LS) coupling',en:'Coupling scheme in which spins combine to S and orbital momenta to L, which then combine to J; good for light atoms.',mm:'Spin အားလုံးပေါင်း S၊ orbital အားလုံးပေါင်း L ထွက်ပြီးမှ J ဖြစ်အောင် ပေါင်းတယ်။ ပေါ့တဲ့ atom တွေအတွက် မှန်တယ် (လေးတဲ့ atom: jj coupling)။',
+ f:L`S=s_1+s_2,\dots,|s_1-s_2|;\quad L=l_1+l_2,\dots,|l_1-l_2|;\quad J=L+S,\dots,|L-S|`,sym:L`$s_i$, $l_i$ = individual spin / orbital quantum numbers`,ex:'p² → L = 2, 1, 0 and S = 1, 0'},
+
+{t:23,term:'LCAO-MO',en:'A molecular orbital formed as a linear combination of atomic orbitals.',mm:'Atomic orbital တွေကို ပေါင်း/နုတ် (linear combination) လုပ်ပြီး molecular orbital ဆောက်တာ။',
+ f:L`\psi_\pm=N_\pm(\chi_A\pm\chi_B),\qquad N_\pm=\frac1{\{2(1\pm S)\}^{1/2}}`,sym:L`$\chi_A$, $\chi_B$ = atomic orbitals on A and B; $N$ = normalization constant; $S$ = overlap integral`,ex:'H₂⁺: ψ₊ = N(1sA + 1sB) is the bonding σ orbital'},
+{t:23,term:'Overlap integral S',en:'A measure of the extent to which two atomic orbitals on different atoms overlap.',mm:'Atom နှစ်ခုက orbital နှစ်ခု ဘယ်လောက်ထပ်နေလဲ တိုင်းတာ။ 0 (မထပ်) ကနေ 1 (အပြည့်ထပ်) ထိ။',
+ f:L`S=\int\chi_A^*\chi_B\,d\tau`,sym:L`$\chi_A$, $\chi_B$ = atomic orbitals; $d\tau$ = volume element`,ex:'Two H 1s orbitals at R = 106 pm: S ≈ 0.59'},
+{t:23,term:'Bonding orbital',en:'A molecular orbital which, if occupied, lowers the energy of the molecule (constructive interference between nuclei).',mm:'Nucleus နှစ်ခုကြားမှာ constructive interference ဖြစ်ပြီး electron density များလို့ electron ဝင်ရင် molecule ရဲ့ စွမ်းအင်ကို လျော့စေတဲ့ MO။',
+ f:L`E_+=\frac{\alpha+\beta}{1+S}`,sym:L`$\alpha$ = Coulomb integral; $\beta$ = resonance integral (negative); $S$ = overlap`,ex:'1σg in H₂'},
+{t:23,term:'Antibonding orbital',en:'A molecular orbital which, if occupied, raises the energy; it has a nodal plane between the nuclei.',mm:'Nucleus ကြားမှာ node ရှိ (destructive interference) လို့ electron ဝင်ရင် စွမ်းအင် တက်စေတဲ့ MO။ Bonding ကျသလောက်ထက် ပိုတက်တယ်။',
+ f:L`E_-=\frac{\alpha-\beta}{1-S}`,sym:L`$\alpha$, $\beta$, $S$ as above`,ex:'He₂: 1σg² 1σu*² → no net bond'},
+{t:23,term:'σ and π orbitals',en:'σ: cylindrically symmetric about the internuclear axis. π: has one nodal plane containing the internuclear axis.',mm:'σ က internuclear axis ပတ်လည် လှည့်ကြည့်ရင် တူ (cylindrical)၊ π က axis ပါဝင်တဲ့ nodal plane တစ်ခု ရှိတယ်။',
+ f:L`\sigma:\ \lambda=0;\qquad\pi:\ \lambda=\pm1`,sym:L`$\lambda$ = component of orbital angular momentum around the axis (units of ħ)`,ex:'2pz + 2pz → σ; 2px + 2px → π'},
+{t:23,term:'Parity (g / u)',en:'The behaviour of an orbital under inversion through the centre of a homonuclear molecule: g = unchanged, u = changes sign.',mm:'Center ကနေ inversion လုပ်ရင် sign မပြောင်း = g (gerade)၊ sign ပြောင်း = u (ungerade)။ Homonuclear မှာပဲ သုံး။',
+ f:L`\hat i\psi=+\psi\ (g),\qquad\hat i\psi=-\psi\ (u)`,sym:L`$\hat i$ = inversion operator`,ex:'σ bonding = g, σ* = u; π bonding = u, π* = g'},
+
+{t:24,term:'Bond order b',en:'Half the difference between the numbers of electrons in bonding and antibonding orbitals.',mm:'Bonding electron နဲ့ antibonding electron အရေအတွက် ကွာခြားချက်ရဲ့ တစ်ဝက်။ b များရင် bond ပိုခိုင်၊ ပိုတို။',
+ f:L`b=\tfrac12(N-N^*)`,sym:L`$N$ = number of electrons in bonding MOs; $N^*$ = number in antibonding MOs`,ex:'N₂: b = 3; O₂: b = 2; He₂: b = 0'},
+{t:24,term:'Building-up principle (molecules)',en:'Electrons occupy MOs in order of increasing energy, at most two per orbital (Pauli), spreading over degenerate orbitals with parallel spins (Hund).',mm:'MO ကို စွမ်းအင်နိမ့်ရာကနေ ဖြည့်၊ orbital တစ်ခု ၂ လုံး (Pauli)၊ degenerate ဖြစ်ရင် သီးခြား parallel spin နဲ့ အရင်ဖြည့် (Hund) → O₂ paramagnetic။',
+ f:L`\text{O}_2:\ 1\sigma_g^2 1\sigma_u^{*2} 2\sigma_g^2 2\sigma_u^{*2} 3\sigma_g^2 1\pi_u^4 1\pi_g^{*2}`,sym:L`Superscript = number of electrons; $^*$ = antibonding`,ex:'O₂ has two unpaired electrons in 1πg* → paramagnetic'},
+{t:24,term:'Photoelectron spectroscopy (PES)',en:'Measurement of the kinetic energies of electrons ejected by high-frequency radiation, giving orbital ionization energies.',mm:'High-energy photon နဲ့ electron ကို ထုတ်ပြီး kinetic energy တိုင်းကာ orbital တစ်ခုချင်းစီရဲ့ ionization energy ကို ရှာတာ။',
+ f:L`h\nu=\tfrac12m_ev^2+I_i\qquad(\text{Koopmans: }I_i\approx-\varepsilon_i)`,sym:L`$h\nu$ = photon energy; $m_e$, $v$ = electron mass and speed; $I_i$ = ionization energy from orbital i; $\varepsilon_i$ = orbital energy`,ex:'He(I) 21.21 eV photon, N₂ HOMO electrons ejected with 5.63 eV → I = 15.58 eV'},
+
+{t:25,term:'Polar bond',en:'A covalent bond in which the electron pair is shared unequally.',mm:'Electron pair ကို atom နှစ်ခု မညီမျှ ခွဲဝေတဲ့ covalent bond။ Electronegative ပိုများတဲ့ atom ဘက် electron density ပိုရောက်တယ်။',
+ f:L`\psi=c_A\chi_A+c_B\chi_B,\qquad |c_A|^2\neq|c_B|^2`,sym:L`$c_A$, $c_B$ = coefficients; $|c|^2$ = proportion of that AO in the MO`,ex:'HF: bonding MO has larger F 2p contribution'},
+{t:25,term:'Electronegativity (Pauling)',en:'The power of an atom to attract electrons to itself when part of a compound; Pauling scale from bond dissociation energies.',mm:'Compound ထဲမှာ atom တစ်ခုက electron ကို ဘယ်လောက် ဆွဲနိုင်လဲ။ Pauling scale ကို bond dissociation energy ကနေ ရှာ။',
+ f:L`|\chi_A-\chi_B|=\{D_0(AB)-\tfrac12[D_0(AA)+D_0(BB)]\}^{1/2}`,sym:L`$\chi$ = electronegativity; $D_0$ = bond dissociation energy in eV`,ex:'χ(F) = 3.98 (largest), χ(H) = 2.20'},
+{t:25,term:'Electronegativity (Mulliken)',en:'The mean of the ionization energy and electron affinity of an atom (in eV).',mm:'Ionization energy နဲ့ electron affinity ပျမ်းမျှ (eV)။',
+ f:L`\chi_M=\tfrac12(I+E_{ea}),\qquad\chi_P=1.35\chi_M^{1/2}-1.37`,sym:L`$I$ = ionization energy; $E_{ea}$ = electron affinity; $\chi_P$ = Pauling value`,ex:'F: I = 17.42, Eea = 3.40 eV → χM = 10.41, χP ≈ 2.99'},
+{t:25,term:'Variation principle',en:'If an arbitrary wavefunction is used to calculate the energy, the value calculated is never less than the true energy.',mm:'ကိုယ်ကြိုက်တဲ့ trial wavefunction နဲ့ energy တွက်ရင် အမှန် ground-state energy ထက် ဘယ်တော့မှ မနိမ့်ဘူး → energy အနိမ့်ဆုံးဖြစ်အောင် c တွေကို ချိန် (∂E/∂c = 0)။',
+ f:L`E=\frac{\int\psi^*\hat H\psi\,d\tau}{\int\psi^*\psi\,d\tau}\ \ge E_0,\qquad\frac{\partial E}{\partial c_A}=\frac{\partial E}{\partial c_B}=0`,sym:L`$\psi$ = trial wavefunction; $\hat H$ = hamiltonian; $E_0$ = true ground-state energy; $c$ = coefficients`,ex:'Gives the secular equations for HF, H₂⁺ …'},
+{t:25,term:'Coulomb integral α & resonance integral β',en:'α: energy of an electron occupying one atomic orbital in the molecule. β: the integral that measures the interaction between two AOs; negative.',mm:'α ≈ electron က AO တစ်ခုထဲမှာ ရှိတုန်း စွမ်းအင် (≈ −I)။ β က AO နှစ်ခု ချိတ်ဆက်မှု (အနုတ်တန်ဖိုး) — bonding ဖြစ်စေတာ။',
+ f:L`\alpha_A=\int\chi_A\hat H\chi_A\,d\tau,\qquad\beta=\int\chi_A\hat H\chi_B\,d\tau`,sym:L`$\chi$ = atomic orbital; $\hat H$ = hamiltonian`,ex:'H 1s: α ≈ −13.6 eV'},
+{t:25,term:'Secular determinant',en:'The determinant of the coefficients of the secular equations; setting it to zero gives the MO energies.',mm:'Secular equation တွေရဲ့ coefficient determinant = 0 ထားပြီး MO energy တွေကို ရှာတာ။',
+ f:L`\begin{vmatrix}\alpha_A-E&\beta-ES\\\beta-ES&\alpha_B-E\end{vmatrix}=0`,sym:L`$\alpha$ = Coulomb integral; $\beta$ = resonance integral; $S$ = overlap; $E$ = MO energy`,ex:'Homonuclear (α_A = α_B): E = (α ± β)/(1 ± S)'},
+
+{t:26,term:'Hückel approximation',en:'Simplifications of the secular determinant for π systems.',mm:'π orbital ကို σ နဲ့ သီးခြားထား၊ overlap S = 0၊ C အားလုံး α တူ၊ နီးကပ်တဲ့ (bonded) atom ကြားမှာပဲ β၊ ကျန်တာ 0။',
+ f:L`S_{ij}=0,\quad H_{ii}=\alpha,\quad H_{ij}=\beta\ (\text{neighbours}),\ 0\ (\text{otherwise});\quad x=\frac{\alpha-E}{\beta}`,sym:L`$\alpha$ = Coulomb integral of C 2p; $\beta$ = resonance integral; $x$ = reduced energy`,ex:'Ethene: |x 1; 1 x| = 0 → x = ±1 → E = α ± β'},
+{t:26,term:'π-electron binding energy E_π',en:'The sum of the energies of all π electrons.',mm:'π electron အားလုံးရဲ့ စွမ်းအင် ပေါင်းလဒ်။',
+ f:L`E_\pi=\sum_i n_iE_i`,sym:L`$n_i$ = electrons in MO i (0, 1, 2); $E_i$ = energy of MO i`,ex:'Butadiene: 2(α+1.62β) + 2(α+0.62β) = 4α + 4.48β'},
+{t:26,term:'Delocalization energy',en:'The extra stabilization of a conjugated system compared with localized π bonds.',mm:'π electron တွေ molecule တစ်ခုလုံး ပျံ့နှံ့ (delocalize) နေလို့ ရတဲ့ အပိုတည်ငြိမ်မှု။ Localized ethene bond တွေထက် ဘယ်လောက်နိမ့်လဲ။',
+ f:L`E_{\rm deloc}=E_\pi-E_\pi^{\rm loc},\qquad E_\pi^{\rm loc}=n\times(2\alpha+2\beta)`,sym:L`$E_\pi$ = Hückel π energy; $n$ = number of localized C=C bonds`,ex:'Butadiene 0.48β; benzene 2β (aromatic stability)'},
+{t:26,term:'HOMO and LUMO (frontier orbitals)',en:'Highest occupied and lowest unoccupied molecular orbitals.',mm:'Electron ရှိတဲ့ MO ထဲက အမြင့်ဆုံး (HOMO) နဲ့ electron မရှိတဲ့ MO ထဲက အနိမ့်ဆုံး (LUMO)။ ကွာခြားချက်က အနိမ့်ဆုံး absorption ကို ဆုံးဖြတ်။',
+ f:L`\Delta E_{\rm HOMO\text{-}LUMO}=E_{\rm LUMO}-E_{\rm HOMO}`,sym:L`$E$ = Hückel MO energies`,ex:'Ethene: 2|β|; butadiene: 1.24|β| (longer chain → smaller gap → longer λ)'}
+];
+
+/* ===================== QUIZ GENERATORS ===================== */
+function numOpts(correct,wrongs,fmt){
+  const seen=new Set([fmt(correct)]), o=[fmt(correct)];
+  for(const w of wrongs){ const s=fmt(w); if(!seen.has(s)&&isFinite(w)){seen.add(s);o.push(s)} if(o.length===4)break; }
+  let k=1.37, add=1; while(o.length<4){ const val=(correct===0||Number.isInteger(correct))?correct+add:correct*k; const s=fmt(val); if(!seen.has(s)&&val>=0){seen.add(s);o.push(s)} k=k*0.71+0.6; add++; }
+  const sh=shuffle(o); return {opts:sh, ans:sh.indexOf(fmt(correct))};
+}
+const QGEN=[
+{t:17,f(){ const Z=Math.random()<.7?1:pick([2,3]); const n1=pick([1,2,2,3]); const n2=n1+rnd(1,3); const R=Z===1?K.RH:K.Rinf;
+  const nu=Z*Z*R*(1/(n1*n1)-1/(n2*n2)), lam=1e7/nu; const atom=Z===1?'H':Z===2?'He⁺':'Li²⁺';
+  const o=numOpts(lam,[1e7/(R*(1/(n1*n1)-1/(n2*n2))), 1e7/(Z*Z*R*(1/n1-1/n2)), lam*10, 1e7/(Z*R*(1/(n1*n1)-1/(n2*n2)))],x=>'$'+sf(x,4)+L`\ \text{nm}$`);
+  return {q:`Calculate the wavelength of the photon emitted when ${atom} makes the transition n = ${n2} → n = ${n1}. (Use $\\tilde R=${sf(R,7)}\\ \\text{cm}^{-1}$)`,...o,
+   sol:steps([L`$\tilde\nu=Z^2\tilde R\left(\frac1{n_1^2}-\frac1{n_2^2}\right)=`+Z+'^2\\times'+sf(R,7)+L`\left(\frac1{`+n1+L`^2}-\frac1{`+n2+L`^2}\right)=`+sf(nu,6)+L`\ \text{cm}^{-1}$`,L`$\lambda=1/\tilde\nu=`+sf(lam,4)+L`\ \text{nm}$`])+(Z===1&&SER[n1]?`<p class="mm">Series: ${SER[n1]}</p>`:'')};}},
+{t:17,f(){ const Z=pick([2,3,4]); const at={2:'He⁺',3:'Li²⁺',4:'Be³⁺'}[Z]; const I=Z*Z*cm2eV(K.Rinf);
+  const o=numOpts(I,[Z*13.606,13.606,Z*Z*Z*13.606],x=>'$'+sf(x,4)+L`\ \text{eV}$`);
+  return {q:`Calculate the ionization energy of ground-state ${at} (assume an infinitely heavy nucleus, $hc\\tilde R_\\infty=13.606\\ \\text{eV}$).`,...o,
+   sol:steps([L`$I=Z^2hc\tilde R/n^2$ with $n=1$`,L`$I=`+Z+L`^2\times13.606\ \text{eV}=`+sf(I,4)+L`\ \text{eV}$`])};}},
+{t:18,f(){ const n=rnd(2,5), l=rnd(0,Math.min(n-1,3)); const r=n-l-1; const o=numOpts(r,[l,n-1,n-l,r+2],x=>String(x));
+  return {q:`How many <b>radial</b> nodes does a ${n}${ll[l]} orbital have?`,...o,sol:steps([L`$\text{radial nodes}=n-l-1=`+n+'-'+l+'-1='+r+'$',L`$\text{angular nodes}=l=`+l+L`,\ \text{total}=n-1=`+(n-1)+'$'])};}},
+{t:18,f(){ const Z=pick([1,1,2,3]), n=rnd(1,3), l=rnd(0,n-1); const m=n*n/Z*(1+0.5*(1-l*(l+1)/(n*n)));
+  const o=numOpts(m*K.a0,[n*n/Z*K.a0, m*K.a0*Z, 1.5*n*n*K.a0, n*n*K.a0/Z*0.5],x=>'$'+sf(x,3)+L`\ \text{pm}$`);
+  const at=Z===1?'H':Z===2?'He⁺':'Li²⁺';
+  return {q:`Calculate the mean radius ⟨r⟩ of a ${n}${ll[l]} electron in ${at} ($a_0=52.9$ pm).`,...o,
+   sol:steps([L`$\langle r\rangle=\frac{n^2a_0}{Z}\{1+\frac12[1-\frac{l(l+1)}{n^2}]\}=\frac{`+n*n+L`a_0}{`+Z+L`}\{1+\tfrac12[1-\tfrac{`+l*(l+1)+'}{'+n*n+L`}]\}=`+sf(m,4)+L`a_0=`+sf(m*K.a0,3)+L`\ \text{pm}$`])};}},
+{t:21,f(){ const n1=rnd(1,5), n2=n1+rnd(1,3); const names=Object.values(SER).map(s=>s.split(' ')[0]); const c=SER[n1].split(' ')[0];
+  const opts=shuffle([c,...shuffle(names.filter(x=>x!==c)).slice(0,3)]);
+  return {q:`The hydrogen line from n = ${n2} to n = ${n1} belongs to which series?`,opts,ans:opts.indexOf(c),sol:`<p class="mm">Series ကို lower level n₁ က ဆုံးဖြတ်တယ်: n₁ = 1 Lyman, 2 Balmer, 3 Paschen, 4 Brackett, 5 Pfund။ ဒီမှာ n₁ = ${n1} → <b>${c}</b></p>`};}},
+{t:21,f(){ const cand=[]; for(let n1=2;n1<=4;n1++)for(let l1=0;l1<n1;l1++)for(let n2=1;n2<n1;n2++)for(let l2=0;l2<n2;l2++)cand.push([n1,l1,n2,l2]);
+  const ok=shuffle(cand.filter(c=>Math.abs(c[1]-c[3])===1))[0]; const bad=shuffle(cand.filter(c=>Math.abs(c[1]-c[3])!==1)).slice(0,3);
+  const lab=c=>`${c[0]}${ll[c[1]]} → ${c[2]}${ll[c[3]]}`; const opts=shuffle([ok,...bad].map(lab));
+  return {q:'Which of these transitions in a hydrogen atom is <b>allowed</b>?',opts,ans:opts.indexOf(lab(ok)),sol:`<p class="mm">Selection rule: Δl = ±1။ ${lab(ok)} မှာ Δl = ${ok[3]-ok[1]} → allowed။ ကျန်တာတွေ Δl = 0 သို့ ±2 → forbidden။</p>`};}},
+{t:21,f(){ const t=pick([[1,1],[1,0.5],[2,0.5],[2,1],[0,1.5],[3,0.5],[2,0],[1,1.5]]); const [Lq,Sq]=t; const Js=[]; for(let J=Math.abs(Lq-Sq);J<=Lq+Sq+1e-9;J++)Js.push(J);
+  const fmt=a=>'$J='+a.map(fr).join(',\\ ')+'$'; const right=fmt(Js);
+  const w=[[Lq+Sq],[Lq,Sq].filter((v,i,a)=>a.indexOf(v)===i),Js.concat([Lq+Sq+1]),Js.length>1?Js.slice(1):[Lq+Sq+1]].map(fmt);
+  const opts=[right]; for(const x of w) if(!opts.includes(x)) opts.push(x); let kk=Lq+Sq+2; while(opts.length<4){ const x=fmt([kk++]); if(!opts.includes(x)) opts.push(x); }
+  const sh=shuffle(opts.slice(0,4)); const sym='^{'+(2*Sq+1)+'}\\mathrm{'+LL[Lq]+'}';
+  return {q:L`Which $J$ values (levels) arise from the term $`+sym+'$?',opts:sh,ans:sh.indexOf(right),
+   sol:steps([L`$S=`+fr(Sq)+L`\ (2S+1=`+(2*Sq+1)+L`),\ L=`+Lq+'$',L`$J=L+S,\dots,|L-S|=`+Js.map(fr).join(',\\ ')+'$'])};}},
+{t:24,f(){ const i=rnd(0,SPECIES.length-1); const [nm,a,b,q]=SPECIES[i]; const d=diatomic(a,b,q);
+  const all=['0','\\tfrac{1}{2}','1','\\tfrac{3}{2}','2','\\tfrac{5}{2}','3'].map(x=>'$'+x+'$'); const c='$'+fr(d.bo)+'$';
+  const opts=shuffle([c,...shuffle(all.filter(x=>x!==c)).slice(0,3)]);
+  return {q:`What is the bond order of ${nm}?`,opts,ans:opts.indexOf(c),sol:steps(['Electrons = '+d.ne,'$'+d.cfg+'$',L`$b=\tfrac12(`+d.nb+'-'+d.na+')='+fr(d.bo)+'$'])+'<div class="svgbox">'+moSVG(d,nm)+'</div>'};}},
+{t:24,f(){ const pool=[1,2,4,6,8,9,10,11,12,13,14,15,16,20,22]; const i=pick(pool); const [nm,a,b,q]=SPECIES[i]; const d=diatomic(a,b,q);
+  const opts=['0 (diamagnetic)','1 (paramagnetic)','2 (paramagnetic)','3 (paramagnetic)']; const c=opts[Math.min(d.unp,3)];
+  return {q:`How many unpaired electrons does ${nm} have in its ground state?`,opts,ans:opts.indexOf(c),sol:steps(['$'+d.cfg+'$','Unpaired = '+d.unp])+'<div class="svgbox">'+moSVG(d,nm)+'</div>'};}},
+{t:24,f(){ const I=+(rnd(1200,1800)/100).toFixed(2); const hv=21.21; const KE=+(hv-I).toFixed(2);
+  const o=numOpts(I,[hv+KE,KE,hv],x=>'$'+sf(x,4)+L`\ \text{eV}$`);
+  return {q:`He(I) radiation (21.21 eV) ejects photoelectrons with kinetic energy ${KE} eV. What is the ionization energy of that orbital?`,...o,sol:steps([L`$h\nu=\tfrac12m_ev^2+I\Rightarrow I=h\nu-E_k=21.21-`+KE+'='+sf(I,4)+L`\ \text{eV}$`])};}},
+{t:25,f(){ const I=+(rnd(800,1750)/100).toFixed(2), E=+(rnd(5,360)/100).toFixed(2); const c=0.5*(I+E);
+  const o=numOpts(c,[I+E,0.5*(I-E),I-E],x=>'$'+sf(x,4)+'$');
+  return {q:`An atom has $I=${I}$ eV and $E_{ea}=${E}$ eV. Calculate its Mulliken electronegativity.`,...o,sol:steps([L`$\chi_M=\tfrac12(I+E_{ea})=\tfrac12(`+I+'+'+E+')='+sf(c,4)+'$'])};}},
+{t:26,f(){ const sys=pick([['ethene','linear',2,2],['allyl cation','linear',3,2],['allyl radical','linear',3,3],['allyl anion','linear',3,4],['butadiene','linear',4,4],['hexatriene','linear',6,6],['cyclobutadiene','cyclic',4,4],['benzene','cyclic',6,6],['cyclopentadienyl anion','cyclic',5,6]]);
+  const H=huckel(sys[1],sys[2],sys[3]); const c=H.deloc; const o=numOpts(c,[H.sum,H.loc,c*2,c+1],x=>'$'+sf(x,3)+L`\beta$`);
+  return {q:`Using the Hückel method, what is the delocalization energy of ${sys[0]} (${sys[3]} π electrons)?`,...o,
+   sol:steps(['Levels: $'+H.gr.map(g=>eTeX(g.x)+(g.d>1?L`\,(\times2)`:'')).join(',\\ ')+'$',L`$E_\pi=`+sys[3]+L`\alpha+`+sf(H.sum,4)+L`\beta$`,L`$E^{\rm loc}_\pi=`+sys[3]+L`\alpha+`+H.loc+L`\beta$`,L`$E_{\rm deloc}=`+sf(c,4)+L`\beta$`])+'<div class="svgbox">'+huckelSVG(H,sys[0])+'</div>'};}},
+{t:26,f(){ const N=pick([2,4,6,8]); const H=huckel('linear',N,N); const g=Math.abs(H.homo.x-H.lumo.x);
+  const o=numOpts(g,[2,1,g*2,g/2],x=>'$'+sf(x,3)+L`|\beta|$`);
+  return {q:`In the Hückel model, what is the HOMO–LUMO gap of a linear conjugated polyene with ${N} carbon atoms (${N} π electrons)?`,...o,
+   sol:steps([L`$E_k=\alpha+2\beta\cos\frac{k\pi}{N+1}$`,L`$\text{HOMO }k=`+N/2+L`,\ \text{LUMO }k=`+(N/2+1)+'$',L`$\Delta E=`+sf(g,4)+L`|\beta|$`])+'<p class="mm small">Chain ရှည်လာရင် gap ကျဉ်းလာ → λ ရှည်လာ။</p>'};}},
+{t:21,star:1,f(){ const opts=shuffle(['No more than two electrons may occupy any orbital, and if two do, their spins must be paired.','Electrons occupy degenerate orbitals singly with parallel spins before pairing.','The energy calculated from a trial wavefunction is never less than the true energy.','Electrons fill orbitals in order of increasing energy.']);
+  return {q:'⭐ Which statement is the <b>Pauli exclusion principle</b>?',opts,ans:opts.findIndex(s=>s.startsWith('No more')),sol:'<p class="mm">ကျန်တာတွေက Hund’s rule, variation principle, building-up principle။ Exam မှာ formula ψ(2,1) = −ψ(1,2) နဲ့ He 1s² ဥပမာ ထည့်ရေးပါ။</p>'};}},
+{t:0,f(){ const c=pick(CARDS); const others=shuffle(CARDS.filter(x=>x!==c)).slice(0,3); const opts=shuffle([c,...others].map(x=>x.term));
+  return {t:c.t,q:`Which term matches this definition?<br><i>“${c.en}”</i>`,opts,ans:opts.indexOf(c.term),sol:`<p><b>${c.term}</b></p><p class="mm">${c.mm}</p><p>$${c.f}$</p>`};}}
+];
+
+/* ===================== UI: nav ===================== */
+$$('#nav button').forEach(b=>b.onclick=()=>{ $$('#nav button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); $$('.tab').forEach(t=>t.classList.remove('on')); $('#'+b.dataset.t).classList.add('on'); if(b.dataset.t==='viz') drawViz(); window.scrollTo({top:0,behavior:'smooth'}); });
+function goTab(t){ $$('#nav button').find(b=>b.dataset.t===t).click(); }
+
+/* ===================== HOME ===================== */
+function buildHome(){
+  $('#topicMap').innerHTML=Object.entries(TOPICS).map(([n,t])=>`<div class="topic" style="border-color:${t.col}"><span class="num">T${n}</span><b>${t.name}</b><div class="mm small" style="color:#3a2f4d">${t.mm}</div><div style="margin-top:4px;overflow-x:auto">${t.key}</div>
+   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small alt" onclick="openTopic(${n})">🧮 Calculators</button><button class="btn small alt" onclick="cardTopic(${n})">🃏 Cards</button><button class="btn small alt" onclick="quizTopic(${n})">🎯 Quiz</button></div></div>`).join('');
+  $('#mapTable').innerHTML='<tr><th>Given (ပေးထားတာ)</th><th>Find (ရှာရမှာ)</th><th>Formula</th><th></th></tr>'+MAP.map(m=>{const c=CALCS.find(c=>c.id===m[2]); return `<tr><td>${m[0]}</td><td>${m[1]}</td><td style="min-width:220px">${c.f.replace(/\$\$/g,'$')}</td><td><button class="btn small" onclick="openCalc('${m[2]}')">Open</button></td></tr>`}).join('');
+  math($('#home'));
+}
+
+/* ===================== FINDER ===================== */
+let calcTopic=0;
+function buildFinder(){
+  $('#calcChips').innerHTML=['All',...Object.keys(TOPICS)].map(k=>`<button class="chip ${k==='All'?'on':''}" data-k="${k==='All'?0:k}">${k==='All'?'All':'T'+k}</button>`).join('');
+  $$('#calcChips .chip').forEach(c=>c.onclick=()=>{calcTopic=+c.dataset.k; $$('#calcChips .chip').forEach(x=>x.classList.toggle('on',x===c)); filterCalcs();});
+  $('#calcSearch').oninput=filterCalcs;
+  const colors=['c-lav','c-mint','c-peach','c-sky','c-pink','c-sun'];
+  $('#calcList').innerHTML=CALCS.map((c,i)=>`<div class="calc" id="calc-${c.id}" data-t="${c.t}">
+   <div class="hd" onclick="this.parentNode.classList.toggle('open')"><div class="ic ${colors[i%6]}">${c.ic}</div><div class="tt"><b>${c.title}</b><span class="mm">${c.mm}</span></div><span class="tbadge">T${c.t}</span></div>
+   <div class="bd"><div class="when mm">🧐 <b>ဘယ်အချိန်သုံးမလဲ:</b> ${c.when}</div><div class="formula">${c.f}</div>
+   <div class="inrow">${c.inp.map(p=>Array.isArray(p[3])?`<label class="f">${p[1]}<select data-k="${p[0]}">${p[3].map(o=>`<option value="${o[0]}" ${o[0]===p[2]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`:p[3]==='species'?`<label class="f">${p[1]}<select data-k="${p[0]}">${SPECIES.map((s,j)=>`<option value="${j}" ${j===p[2]?'selected':''}>${s[0]}</option>`).join('')}</select></label>`:`<label class="f">${p[1]}<input type="number" step="any" data-k="${p[0]}" value="${p[2]}"></label>`).join('')}</div>
+   <button class="btn mint" onclick="runCalc('${c.id}')">Calculate ✨</button><div class="out"></div></div></div>`).join('');
+  math($('#calcList'));
+}
+function filterCalcs(){ const q=$('#calcSearch').value.toLowerCase().trim();
+  CALCS.forEach(c=>{ const hit=(!calcTopic||c.t===calcTopic)&&(!q||(c.title+' '+c.tags+' '+c.mm).toLowerCase().includes(q)); $('#calc-'+c.id).style.display=hit?'':'none'; if(q&&hit)$('#calc-'+c.id).classList.add('open'); }); }
+function runCalc(id){ const c=CALCS.find(x=>x.id===id), box=$('#calc-'+id); const v={};
+  box.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=parseFloat(el.value)||0);
+  let html; try{ html=c.run(v);}catch(e){ html='<div class="warn">Error: '+e.message+'</div>'; }
+  const out=box.querySelector('.out'); out.innerHTML=html; math(out); }
+function openCalc(id){ goTab('finder'); setTimeout(()=>{ const el=$('#calc-'+id); el.style.display=''; el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
+function openTopic(n){ goTab('finder'); const c=$$('#calcChips .chip').find(x=>x.dataset.k==String(n)); c.click(); }
+
+/* ===================== VISUALIZER ===================== */
+const VIZ=[['radial','📈 Radial R(r) & P(r)'],['orbital','🌸 Orbital shape'],['spectrum','🌈 H spectrum'],['lcao','🤝 LCAO (bonding vs antibonding)'],['mo','🧲 MO diagram'],['huckel','🐝 Hückel levels']];
+let vcur='radial';
+function buildViz(){ $('#vtabs').innerHTML=VIZ.map(v=>`<button class="chip ${v[0]===vcur?'on':''}" data-v="${v[0]}">${v[1]}</button>`).join('');
+  $$('#vtabs .chip').forEach(c=>c.onclick=()=>{vcur=c.dataset.v; $$('#vtabs .chip').forEach(x=>x.classList.toggle('on',x===c)); drawViz(true);}); }
+function vctl(html){ return `<div class="inrow">${html}</div>`; }
+function drawViz(rebuild=true){
+  const B=$('#vbody');
+  if(vcur==='radial'){
+    if(rebuild) B.innerHTML=vctl(`<label class="f">n <select id="vn">${[1,2,3,4,5].map(n=>`<option ${n===3?'selected':''}>${n}</option>`).join('')}</select></label><label class="f">l <select id="vl"></select></label><label class="f">Z <select id="vZ"><option>1</option><option>2</option><option>3</option></select></label>`)+
+      `<canvas id="cv" width="760" height="340"></canvas><div class="legend"><span><span class="dot" style="background:#b79cf2"></span>R(r) radial wavefunction</span><span><span class="dot" style="background:#ff8fb7"></span>P(r) = r²R² radial distribution</span><span><span class="dot" style="background:#3bbf8f"></span>r* (most probable)</span><span>┆ radial node</span></div><div id="vinfo" class="when mm"></div>`;
+    const fillL=()=>{ const n=+$('#vn').value, cur=+($('#vl').value||0); $('#vl').innerHTML=[...Array(n).keys()].map(l=>`<option value="${l}" ${l===Math.min(cur,n-1)?'selected':''}>${l} (${ll[l]})</option>`).join(''); };
+    if(rebuild){ fillL(); $('#vn').onchange=()=>{fillL();plotRadial()}; $('#vl').onchange=plotRadial; $('#vZ').onchange=plotRadial; }
+    plotRadial();
+  }
+  if(vcur==='orbital'){
+    B.innerHTML=vctl(`<label class="f">Orbital <select id="vo">${['1s','2s','3s','2pz','2px','3pz','3dz2','3dxz','3dx2-y2','4s','4pz','4dz2','4fz3'].map(o=>`<option ${o==='2pz'?'selected':''}>${o}</option>`).join('')}</select></label>`)+
+      `<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><canvas id="cv" width="380" height="380"></canvas><div style="flex:1;min-width:220px"><div class="legend"><span><span class="dot" style="background:var(--plus)"></span>ψ &gt; 0</span><span><span class="dot" style="background:var(--minus)"></span>ψ &lt; 0</span></div><p class="mm small">xz plane (x → ညာ၊ z → အပေါ်) ကို ဖြတ်ကြည့်ထားတဲ့ ψ² density။ အရောင်ပြင်းလေ electron တွေ့နိုင်ခြေ များလေ။ အရောင်ပြောင်းတဲ့ အဖြူလိုင်းတွေက node တွေ။</p><div id="vinfo" class="when mm"></div></div></div>`;
+    $('#vo').onchange=plotOrbital; plotOrbital();
+  }
+  if(vcur==='spectrum'){
+    B.innerHTML=vctl(`<label class="f">Series <select id="vs">${[1,2,3,4].map(n=>`<option value="${n}" ${n===2?'selected':''}>${SER[n]}</option>`).join('')}</select></label>`)+'<div class="svgbox" id="svgS"></div><div id="vinfo" class="when mm"></div>';
+    $('#vs').onchange=plotSpectrum; plotSpectrum();
+  }
+  if(vcur==='lcao'){
+    B.innerHTML=vctl(`<label class="f">Internuclear distance R / a₀ <input type="range" id="vR" min="0.5" max="6" step="0.1" value="2"></label><label class="f">Show <select id="vsq"><option value="0">ψ</option><option value="1">ψ² (density)</option></select></label>`)+
+      `<canvas id="cv" width="760" height="320"></canvas><div class="legend"><span><span class="dot" style="background:#3bbf8f"></span>ψ₊ = N(A + B) bonding σ</span><span><span class="dot" style="background:#ff6f91"></span>ψ₋ = N(A − B) antibonding σ*</span><span><span class="dot" style="background:#c9bfdc"></span>A, B atomic 1s</span></div><div id="vinfo" class="when mm"></div>`;
+    $('#vR').oninput=plotLCAO; $('#vsq').onchange=plotLCAO; plotLCAO();
+  }
+  if(vcur==='mo'){
+    B.innerHTML=vctl(`<label class="f">Molecule <select id="vm">${SPECIES.map((s,j)=>`<option value="${j}" ${j===12?'selected':''}>${s[0]}</option>`).join('')}</select></label>`)+'<div class="svgbox" id="svgM" style="text-align:center"></div><div id="vinfo" class="when"></div>';
+    const f=()=>{ const [nm,a,b,q]=SPECIES[+$('#vm').value]; const d=diatomic(a,b,q); $('#svgM').innerHTML=moSVG(d,nm);
+      $('#vinfo').innerHTML='$'+d.cfg+L`$<br>Bond order $b=\tfrac12(`+d.nb+'-'+d.na+')='+fr(d.bo)+'$ · '+d.unp+' unpaired → <b>'+(d.unp?'paramagnetic':'diamagnetic')+'</b><br><span class="mm small">'+(d.nType?'Li₂–N₂ ပုံစံ (π2p < σ2p)':'O₂–Ne₂ ပုံစံ (σ2p < π2p)')+'</span>'; math($('#vinfo')); };
+    $('#vm').onchange=f; f();
+  }
+  if(vcur==='huckel'){
+    B.innerHTML=vctl(`<label class="f">Molecule <select id="vh">${[['Ethene','linear',2,2],['Allyl cation','linear',3,2],['Allyl radical','linear',3,3],['Allyl anion','linear',3,4],['Butadiene','linear',4,4],['Hexatriene','linear',6,6],['Cyclopropenyl cation','cyclic',3,2],['Cyclobutadiene','cyclic',4,4],['Cyclopentadienyl anion','cyclic',5,6],['Benzene','cyclic',6,6],['Cyclooctatetraene','cyclic',8,8]].map((s,j)=>`<option value='${JSON.stringify(s)}' ${j===9?'selected':''}>${s[0]}</option>`).join('')}</select></label>`)+'<div class="svgbox" id="svgH" style="text-align:center"></div><div id="vinfo" class="when"></div>';
+    const f=()=>{ const s=JSON.parse($('#vh').value); const H=huckel(s[1],s[2],s[3]); $('#svgH').innerHTML=huckelSVG(H,s[0]);
+      $('#vinfo').innerHTML=L`$`+secularTeX(s[1],s[2])+L`$<br>$E_\pi=`+s[3]+L`\alpha+`+sf(H.sum,4)+L`\beta,\quad E_{\rm deloc}=`+sf(H.deloc,4)+L`\beta$`; math($('#vinfo')); };
+    $('#vh').onchange=f; f();
+  }
+}
+function axes(ctx,W,H,pad,xmax,xlabel){
+  ctx.clearRect(0,0,W,H); ctx.strokeStyle='#d8cdea'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(pad,H/2); ctx.lineTo(W-10,H/2); ctx.moveTo(pad,10); ctx.lineTo(pad,H-pad+10); ctx.stroke();
+  ctx.fillStyle='#7a6c90'; ctx.font='12px Nunito,sans-serif'; const step=xmax>30?10:xmax>12?4:xmax>6?2:1;
+  for(let x=0;x<=xmax+1e-9;x+=step){ const px=pad+(W-pad-10)*x/xmax; ctx.fillText(String(+x.toFixed(1)),px-4,H/2+16); }
+  ctx.fillText(xlabel,W-80,H/2-8);
+}
+function plotRadial(){
+  const n=+$('#vn').value, l=+$('#vl').value, Z=+$('#vZ').value; const cv=$('#cv'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height, pad=36;
+  const xmax=Math.ceil(rmaxFor(n,1)/Z), N=700; const R=[],P=[]; let mR=0,mP=0;
+  for(let i=0;i<=N;i++){ const r=xmax*i/N, v=Rnl(n,l,r,Z); R.push(v); P.push(r*r*v*v); mR=Math.max(mR,Math.abs(v)); mP=Math.max(mP,r*r*v*v); }
+  axes(ctx,W,H,pad,xmax,'r / a₀'); const X=i=>pad+(W-pad-10)*i/N, amp=H/2-22;
+  const line=(arr,m,col)=>{ ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.beginPath(); arr.forEach((v,i)=>{ const y=H/2-amp*v/m; i?ctx.lineTo(X(i),y):ctx.moveTo(X(i),y);}); ctx.stroke(); };
+  const info=radialInfo(n,l,Z);
+  ctx.setLineDash([5,5]); ctx.strokeStyle='#7a6c90'; ctx.lineWidth=1; info.nodes.forEach(r=>{ const px=pad+(W-pad-10)*r/xmax; ctx.beginPath(); ctx.moveTo(px,12); ctx.lineTo(px,H-12); ctx.stroke(); }); ctx.setLineDash([]);
+  line(R,mR,'#b79cf2'); line(P,mP,'#ff8fb7');
+  const px=pad+(W-pad-10)*info.rstar/xmax; ctx.fillStyle='#3bbf8f'; ctx.beginPath(); ctx.arc(px,H/2-amp,6,0,7); ctx.fill();
+  ctx.fillStyle='#3a2f4d'; ctx.font='bold 15px Nunito,sans-serif'; ctx.fillText(`${n}${ll[l]}  (Z = ${Z})`,pad+10,24);
+  $('#vinfo').innerHTML=`Radial nodes = n − l − 1 = <b>${n-l-1}</b>${info.nodes.length?' at r = '+info.nodes.map(r=>r.toFixed(2)+' a₀').join(', '):''} · r* = <b>${info.rstar.toFixed(2)} a₀</b> (${(info.rstar*K.a0).toFixed(1)} pm) · ⟨r⟩ = <b>${info.mean.toFixed(2)} a₀</b><br><span class="small">${l===0?'s orbital မှာ nucleus (r = 0) မှာ R ≠ 0 ဒါပေမဲ့ P(r) = 0 (r² ကြောင့်)။':'l > 0 ဆိုရင် nucleus မှာ R = 0။'}</span>`;
+}
+function plotOrbital(){
+  const o=$('#vo').value; const n=+o[0], tp=o.slice(1); const l={s:0,p:1,d:2,f:3}[tp[0]];
+  const ang=(x,z)=>{ const r=Math.hypot(x,z)||1e-9; switch(tp){case 's':return 1;case 'pz':return z/r;case 'px':return x/r;case 'dz2':return (3*z*z-r*r)/(r*r);case 'dxz':return x*z/(r*r);case 'dx2-y2':return x*x/(r*r);case 'fz3':return z*(5*z*z-3*r*r)/(r*r*r);}};
+  const cv=$('#cv'), ctx=cv.getContext('2d'), W=cv.width, G=190, ext=1.6*n*n+4; const img=ctx.createImageData(W,W); const vals=new Float32Array(G*G); let mx=0;
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){ const x=(i/(G-1)*2-1)*ext, z=(1-j/(G-1)*2)*ext; const v=Rnl(n,l,Math.hypot(x,z))*ang(x,z); vals[j*G+i]=v; mx=Math.max(mx,v*v); }
+  for(let py=0;py<W;py++)for(let px=0;px<W;px++){ const i=Math.min(G-1,Math.floor(px/W*G)), j=Math.min(G-1,Math.floor(py/W*G)); const v=vals[j*G+i]; const a=Math.pow(v*v/mx,0.35);
+    const c=v>=0?[255,111,145]:[91,140,255]; const k=(py*W+px)*4; img.data[k]=255-(255-c[0])*a; img.data[k+1]=255-(255-c[1])*a; img.data[k+2]=255-(255-c[2])*a; img.data[k+3]=255; }
+  ctx.putImageData(img,0,0); ctx.fillStyle='#3a2f4d'; ctx.font='bold 16px Nunito,sans-serif'; ctx.fillText(o,12,24); ctx.font='12px Nunito,sans-serif'; ctx.fillStyle='#7a6c90'; ctx.fillText('x →',W-36,W/2-6); ctx.fillText('z ↑',W/2+6,16);
+  ctx.strokeStyle='rgba(58,47,77,.25)'; ctx.beginPath(); ctx.moveTo(0,W/2); ctx.lineTo(W,W/2); ctx.moveTo(W/2,0); ctx.lineTo(W/2,W); ctx.stroke();
+  $('#vinfo').innerHTML=`n = ${n}, l = ${l} → radial nodes <b>${n-l-1}</b>, angular nodes <b>${l}</b>, total <b>${n-1}</b><br><span class="small">Box half-width ≈ ${ext.toFixed(0)} a₀</span>`;
+}
+function plotSpectrum(){
+  const n1=+$('#vs').value, W=720, H=420, y=n=>n===Infinity?36:36+340*(1/(n*n)); const cols=['#ff6f91','#ffb347','#3bbf8f','#5b8cff','#a77bff'];
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;font-family:Nunito,sans-serif">`;
+  for(let n=1;n<=7;n++){ s+=`<line x1="70" y1="${y(n)}" x2="${W-150}" y2="${y(n)}" stroke="#cbbde3" stroke-width="2"/><text x="20" y="${y(n)+4}" font-size="13" fill="#3a2f4d">n = ${n}</text><text x="${W-140}" y="${y(n)+4}" font-size="11.5" fill="#7a6c90">${(-cm2eV(K.RH)/(n*n)).toFixed(2)} eV</text>`; }
+  s+=`<line x1="70" y1="${y(Infinity)}" x2="${W-150}" y2="${y(Infinity)}" stroke="#3a2f4d" stroke-dasharray="5 4"/><text x="20" y="${y(Infinity)+4}" font-size="13">n = ∞</text><text x="${W-140}" y="${y(Infinity)+4}" font-size="11.5" fill="#7a6c90">0 eV</text>`;
+  const lines=[]; for(let k=0;k<5;k++){ const n2=n1+1+k; if(n2>7)break; const nu=K.RH*(1/(n1*n1)-1/(n2*n2)); lines.push([n2,1e7/nu]); const x=130+k*85;
+    s+=`<line x1="${x}" y1="${y(n2)}" x2="${x}" y2="${y(n1)-8}" stroke="${cols[k]}" stroke-width="3"/><polygon points="${x-6},${y(n1)-10} ${x+6},${y(n1)-10} ${x},${y(n1)}" fill="${cols[k]}"/><text x="${x+5}" y="${(y(n2)+y(n1))/2}" font-size="11.5" fill="${cols[k]}" font-weight="800">${(1e7/nu).toFixed(1)} nm</text>`; }
+  $('#svgS').innerHTML=s+'</svg>';
+  const lim=1e7/(K.RH/(n1*n1));
+  $('#vinfo').innerHTML=`<b>${SER[n1]}</b>: lower level n₁ = ${n1}. Longest λ (n₂ = ${n1+1}) = <b>${lines[0][1].toFixed(1)} nm</b>; series limit (n₂ = ∞, shortest λ) = <b>${lim.toFixed(1)} nm</b>.<br><span class="small">n မြင့်လာလေ level တွေ နီးကပ်လာလေ → line တွေ series limit မှာ စုသွားတယ်။</span>`;
+}
+function plotLCAO(){
+  const Rr=+$('#vR').value, sq=$('#vsq').value==='1'; const cv=$('#cv'), ctx=cv.getContext('2d'), W=cv.width, H=cv.height, xm=8, N=600;
+  const A=x=>Math.exp(-Math.abs(x+Rr/2)), B=x=>Math.exp(-Math.abs(x-Rr/2));
+  const S=Math.exp(-Rr)*(1+Rr+Rr*Rr/3); const Np=1/Math.sqrt(2*(1+S)), Nm=1/Math.sqrt(2*(1-S));
+  const X=x=>W/2+x*(W/2-20)/xm, base=sq?H-30:H/2, amp=sq?(H-60)/1.2:(H/2-20)/1.25; const Y=v=>base-amp*v;
+  ctx.clearRect(0,0,W,H); ctx.strokeStyle='#d8cdea'; ctx.beginPath(); ctx.moveTo(10,base); ctx.lineTo(W-10,base); ctx.stroke();
+  const draw=(f,col,lw,dash)=>{ ctx.setLineDash(dash||[]); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath(); for(let i=0;i<=N;i++){ const x=-xm+2*xm*i/N; let v=f(x); if(sq)v=v*v; i?ctx.lineTo(X(x),Y(v)):ctx.moveTo(X(x),Y(v)); } ctx.stroke(); ctx.setLineDash([]); };
+  if(!sq){ draw(A,'#c9bfdc',1.6,[5,4]); draw(B,'#c9bfdc',1.6,[5,4]); }
+  draw(x=>Np*(A(x)+B(x)),'#3bbf8f',3); draw(x=>Nm*(A(x)-B(x)),'#ff6f91',3);
+  ['A','B'].forEach((t,i)=>{ const px=X(i?Rr/2:-Rr/2); ctx.fillStyle='#3a2f4d'; ctx.beginPath(); ctx.arc(px,base,6,0,7); ctx.fill(); ctx.font='bold 13px Nunito'; ctx.fillText(t,px-4,base+22); });
+  $('#vinfo').innerHTML=`R = ${Rr.toFixed(1)} a₀ → overlap S = ${S.toFixed(3)}, N₊ = ${Np.toFixed(3)}, N₋ = ${Nm.toFixed(3)}<br><span class="small">Bonding (အစိမ်း): nucleus နှစ်ခုကြား density တိုး (constructive)။ Antibonding (ပန်းရောင်): အလယ်မှာ node (destructive)။ R ကြီးလာရင် S → 0။</span>`;
+}
+
+/* ===================== FLASHCARDS UI ===================== */
+let fcT=0, fcI=0, fcDeck=[], fcListMode=false;
+function buildCards(){
+  $('#fcChips').innerHTML=['All',...Object.keys(TOPICS)].map(k=>`<button class="chip ${k==='All'?'on':''}" data-k="${k==='All'?0:k}">${k==='All'?'All':'T'+k}</button>`).join('');
+  $$('#fcChips .chip').forEach(c=>c.onclick=()=>{fcT=+c.dataset.k; $$('#fcChips .chip').forEach(x=>x.classList.toggle('on',x===c)); deck();});
+  $('#fcStar').onchange=deck; $('#fcShuffle').onclick=()=>{fcDeck=shuffle(fcDeck);fcI=0;showCard();};
+  $('#fcMode').onclick=()=>{fcListMode=!fcListMode; $('#fcMode').textContent=fcListMode?'🃏 Card view':'📋 List view'; $('#fcSingle').style.display=fcListMode?'none':''; $('#fcList').style.display=fcListMode?'':'none'; deck();};
+  $('#fc').onclick=()=>$('#fc').classList.toggle('flip'); $('#fcPrev').onclick=()=>{fcI=(fcI-1+fcDeck.length)%fcDeck.length;showCard()}; $('#fcNext').onclick=()=>{fcI=(fcI+1)%fcDeck.length;showCard()};
+  deck();
+}
+function backHTML(c){ return `<div class="sec"><span class="lab">Definition</span>${c.en}</div><div class="sec mm">🇲🇲 ${c.mm}</div><div class="sec"><span class="lab">Formula</span>$$${c.f}$$</div><div class="sec small"><span class="lab">Symbols</span>${c.sym}</div><div class="sec"><span class="lab">Example</span>${c.ex}</div>`; }
+function deck(){ fcDeck=CARDS.filter(c=>(!fcT||c.t===fcT)&&(!$('#fcStar').checked||c.star)); fcDeck.sort((a,b)=>(b.star||0)-(a.star||0)); fcI=0;
+  if(fcListMode){ $('#fcList').innerHTML=fcDeck.map(c=>`<div class="list-card"><b style="font-size:17px">${c.star?'<span class="star">⭐</span> ':''}${c.term}</b> <span class="tbadge">T${c.t}</span>${backHTML(c)}</div>`).join(''); math($('#fcList')); }
+  else showCard(); }
+function showCard(){ const c=fcDeck[fcI]; $('#fc').classList.remove('flip'); if(!c){ $('#fcFront').innerHTML='No cards'; return; }
+  $('#fcFront').innerHTML=`<span class="tbadge">T${c.t} · ${TOPICS[c.t].name}</span><div class="term" style="margin-top:12px">${c.star?'<span class="star">⭐</span> ':''}${c.term}</div><p class="small mm">နှိပ်ပြီး လှန်ပါ 👆 · ကိုယ်တိုင် အရင်ပြောကြည့်ပါ</p>`;
+  $('#fcBack').innerHTML=backHTML(c); math($('#fcBack')); $('#fcCount').textContent=`${fcI+1} / ${fcDeck.length}`; }
+function cardTopic(n){ goTab('cards'); $$('#fcChips .chip').find(x=>x.dataset.k==String(n)).click(); }
+
+/* ===================== QUIZ UI ===================== */
+let qT=0, qRight=0, qTotal=0, qStreak=0, qCur=null, qDone=false;
+function buildQuiz(){
+  $('#qChips').innerHTML=['All',...Object.keys(TOPICS)].map(k=>`<button class="chip ${k==='All'?'on':''}" data-k="${k==='All'?0:k}">${k==='All'?'All':'T'+k}</button>`).join('');
+  $$('#qChips .chip').forEach(c=>c.onclick=()=>{qT=+c.dataset.k; $$('#qChips .chip').forEach(x=>x.classList.toggle('on',x===c)); newQ();});
+  newQ();
+}
+function newQ(){
+  let pool=QGEN.filter(g=>!qT||g.t===qT||g.t===0); let q, tries=0;
+  do{ q=pick(pool).f(); tries++; } while(qT && q.t!==undefined && q.t!==qT && tries<30);
+  if(qT && q.t!==undefined && q.t!==qT){ pool=QGEN.filter(g=>g.t===qT); q=pick(pool).f(); }
+  qCur=q; qDone=false;
+  $('#qCard').innerHTML=`<div style="font-size:16.5px;margin-bottom:6px">${q.q}</div>${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${'ABCD'[i]}. ${o}</button>`).join('')}<div class="sol" id="qSol"><b>📖 Solution</b>${q.sol}</div><div style="margin-top:12px;text-align:right"><button class="btn" id="qNext">Next question ➜</button></div>`;
+  $$('#qCard .opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i)); $('#qNext').onclick=newQ; math($('#qCard'));
+}
+function answer(i){ if(qDone)return; qDone=true; qTotal++; const ok=i===qCur.ans; if(ok){qRight++;qStreak++}else qStreak=0;
+  $$('#qCard .opt').forEach((b,j)=>{ if(j===qCur.ans)b.classList.add('right'); else if(j===i)b.classList.add('wrong'); });
+  $('#qSol').classList.add('on'); $('#qRight').textContent=qRight; $('#qTotal').textContent=qTotal; $('#qStreak').textContent=qStreak+(qStreak>=5?' 🎉':''); }
+function quizTopic(n){ goTab('quiz'); $$('#qChips .chip').find(x=>x.dataset.k==String(n)).click(); }
+
+/* ===================== init ===================== */
+function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildQuiz(); }
+/* ===================== PWA ===================== */
+try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; const b=document.getElementById('installBar'); if(b) b.style.display='flex'; });
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='installBtn'&&deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.finally(()=>{ deferredPrompt=null; document.getElementById('installBar').style.display='none'; }); } });
+if(document.readyState==='complete') init(); else window.addEventListener('load',init);
+</script>
+</body>
+</html>
