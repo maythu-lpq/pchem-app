@@ -1,5 +1,5 @@
 // P Chem Hub service worker: saves the app and its fonts/KaTeX so it opens offline.
-const CACHE = 'pchem-hub-v1';
+const CACHE = 'pchem-hub-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',

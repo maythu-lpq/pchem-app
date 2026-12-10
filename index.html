@@ -113,6 +113,28 @@ canvas{max-width:100%;background:#fff;border-radius:14px;border:1.5px solid var(
 .score div{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:8px 14px;font-weight:800}
 .sol{background:var(--sky2);border-radius:14px;padding:12px 16px;margin-top:10px;display:none}
 .sol.on{display:block}
+.pq{font-size:16.5px;margin:6px 0 10px}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:10px}
+.gf>div{background:var(--sky2);border-radius:12px;padding:8px 12px;font-size:14px}.gf b{display:block;font-size:12px;color:var(--soft)}
+.pstep{border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0;background:#fff}
+.pstep.cur{border-color:var(--lav);box-shadow:0 0 0 4px var(--lav2)}
+.pstep.done{background:#f7fcfa;border-color:#bfe9da}
+.phd{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.pnum{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--lav);color:#fff;font-weight:800;font-size:14px}
+.pstep.done .pnum{background:#3bbf8f}
+.numrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.numrow input{flex:1;min-width:140px}.unit{font-weight:700;color:var(--soft)}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pbtns:empty{display:none}
+.phintbox{background:var(--sun2);border-radius:12px;padding:8px 12px;margin-top:8px;font-size:14px}
+.pwhy{background:var(--mint2);border-radius:12px;padding:6px 12px;margin-top:8px;font-size:14px;overflow-x:auto}
+.pfb{margin-top:6px;font-size:14px}
+#pCard.nohint .phint,#pCard.nohint .phintbox{display:none!important}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.slider{position:relative;width:46px;height:26px;border-radius:999px;background:#d8cdea;transition:.2s;flex:none}
+.slider::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked+.slider{background:#ffc24b}.switch input:checked+.slider::after{left:23px}
+.switch input:focus-visible+.slider{outline:3px solid var(--lav)}
+.swl{font-weight:700;font-size:14px}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 .katex-display{margin:.4em 0}
 .small{font-size:13px;color:var(--soft)}
@@ -145,6 +167,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
   <button data-t="finder">🧮 Formula Finder<small class="mm">ဖော်မြူလာရှာ</small></button>
   <button data-t="viz">🔭 Visualizer<small class="mm">ပုံနဲ့ကြည့်</small></button>
   <button data-t="cards">🃏 Flashcards<small class="mm">အဓိပ္ပာယ်ကတ်</small></button>
+  <button data-t="practice">🪜 Practice<small class="mm">တစ်ဆင့်ချင်း</small></button>
   <button data-t="quiz">🎯 Quiz<small class="mm">လေ့ကျင့်ခန်း</small></button>
 </nav>
 
@@ -210,6 +233,21 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 </section>
 
 <!-- ================= QUIZ ================= -->
+<section id="practice" class="tab">
+  <div class="card">
+    <h2>🪜 Step-by-step Practice</h2>
+    <p class="mm small">ပုစ္ဆာကို ကိုယ်တိုင် တစ်ဆင့်ချင်း ဖြေရမယ်။ အဆင့်တစ်ခု မှန်မှ နောက်တစ်ဆင့် ပွင့်မယ်။ ၂ ခါမှားရင် အဲဒီအဆင့်ရဲ့ အဖြေကို ကြည့်လို့ရတယ်။</p>
+    <div class="when mm" id="pStrat"></div>
+    <div class="chips" id="pChips"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <select id="pType" style="flex:1;min-width:200px"></select>
+      <button class="btn" id="pNew">🎲 New problem</button>
+      <label class="switch"><input type="checkbox" id="pHintToggle"><span class="slider"></span><span class="swl">💡 Hint <b id="pHintLab">ON</b></span></label>
+    </div>
+  </div>
+  <div class="card" id="pCard"></div>
+</section>
+
 <section id="quiz" class="tab">
   <div class="card">
     <h2>🎯 Exam-style Quiz</h2>
@@ -901,6 +939,179 @@ function showCard(){ const c=fcDeck[fcI]; $('#fc').classList.remove('flip'); if(
   $('#fcBack').innerHTML=backHTML(c); math($('#fcBack')); $('#fcCount').textContent=`${fcI+1} / ${fcDeck.length}`; }
 function cardTopic(n){ goTab('cards'); $$('#fcChips .chip').find(x=>x.dataset.k==String(n)).click(); }
 
+/* ===================== STEP-BY-STEP PRACTICE ===================== */
+function ch(correct,wrongs){ const o=[correct]; wrongs.forEach(w=>{ if(!o.includes(w)) o.push(w); }); const s=shuffle(o.slice(0,4)); return {opts:s, ans:s.indexOf(correct)}; }
+const STRATEGY='<b>🧭 စာမေးပွဲခန်းမှာ ဘယ်ကစမလဲ — အမြဲ ဒီ ၅ ဆင့်</b><ol style="margin:6px 0 0;padding-left:22px"><li><b>Given</b> — ပေးထားတဲ့ ဂဏန်း၊ unit တွေကို ချရေး</li><li><b>Find</b> — ဘာရှာခိုင်းလဲ (unit ပါ) ချရေး</li><li><b>Formula</b> — Given နဲ့ Find နှစ်ခုလုံးပါတဲ့ formula ကို ရွေးရေး</li><li><b>Substitute</b> — ဂဏန်းအစားထိုး၊ အပိုင်းလိုက် တွက်</li><li><b>Answer + unit</b> — အဖြေ၊ unit၊ အရွယ်အစား သင့်တော်လား စစ်</li></ol>';
+const PRACTICE=[
+{t:17,name:'Wavelength of a spectral line',gen(){
+  const Z=pick([1,1,2,3]), n1=pick([1,2,2,3]), n2=n1+rnd(1,3), R=Z===1?K.RH:K.Rinf, at=Z===1?'H':Z===2?'He⁺':'Li²⁺';
+  const br=1/(n1*n1)-1/(n2*n2), nu=Z*Z*R*br, lam=1e7/nu;
+  return {text:`Calculate the wavelength (in nm) of the line emitted when ${at} makes a transition from n = ${n2} to n = ${n1}. Use $\\tilde R=${sf(R,7)}\\ \\text{cm}^{-1}$.`,
+  given:`Z = ${Z}, n₂ = ${n2} (upper), n₁ = ${n1} (lower), R̃`, find:'λ (nm)',
+  steps:[
+   {q:'ဘယ် formula နဲ့ စမလဲ?',type:'choice',...ch(L`$\tilde\nu=Z^2\tilde R\left(\frac1{n_1^2}-\frac1{n_2^2}\right)$`,[L`$\tilde\nu=Z\tilde R\left(\frac1{n_1}-\frac1{n_2}\right)$`,L`$E_n=-\frac{Z^2hc\tilde R}{n^2}$`,L`$\lambda=\tilde R\left(\frac1{n_1^2}-\frac1{n_2^2}\right)$`]),
+    hint:'Line (transition) ရဲ့ wavenumber ကို ရှာဖို့ level နှစ်ခု (n₁, n₂) ပါတဲ့ Rydberg formula လိုတယ်။ n တွေကို နှစ်ထပ်ကိန်း (square) တင်ရတာ မမေ့နဲ့။',why:'Rydberg formula က λ ကို တန်းမပေးဘူး၊ ν̃ ကို အရင်ပေးတယ်။'},
+   {q:L`အရင်ဆုံး ကွင်းထဲက $\left(\frac1{n_1^2}-\frac1{n_2^2}\right)$ ကို တွက်ပါ`,type:'num',ans:br,unit:'',hint:`1/${n1}² − 1/${n2}² = 1/${n1*n1} − 1/${n2*n2}`,why:`= ${sf(br,5)}`},
+   {q:L`$\tilde\nu$ ကို တွက်ပါ (cm⁻¹)`,type:'num',ans:nu,unit:'cm⁻¹',hint:`ν̃ = Z² × R̃ × (step 2 အဖြေ) = ${Z}² × ${sf(R,7)} × ${sf(br,5)}`,why:L`$\tilde\nu=`+sf(nu,6)+L`\ \text{cm}^{-1}$`},
+   {q:L`$\lambda$ ကို nm နဲ့ တွက်ပါ`,type:'num',ans:lam,unit:'nm',hint:'λ = 1/ν̃ က cm နဲ့ ထွက်မယ်။ 1 cm = 10⁷ nm ဖြစ်လို့ λ(nm) = 10⁷ / ν̃',why:L`$\lambda=\frac{10^7}{`+sf(nu,6)+'}='+sf(lam,5)+L`\ \text{nm}$`+(Z===1&&SER[n1]?` · ${SER[n1]} series`:'')}]};}},
+{t:17,name:'Ionization energy of a hydrogenic ion',gen(){
+  const Z=pick([2,3,4]), n=pick([1,1,2]), at={2:'He⁺',3:'Li²⁺',4:'Be³⁺'}[Z], f=Z*Z/(n*n), I=f*13.606;
+  return {text:`Calculate the ionization energy of ${at} from its n = ${n} level, in eV and in kJ mol⁻¹. ($hc\\tilde R_\\infty=13.606$ eV)`,given:`Z = ${Z}, n = ${n}, hcR̃ = 13.606 eV`,find:'I (eV, kJ mol⁻¹)',
+  steps:[
+   {q:'ဘယ် formula?',type:'choice',...ch(L`$I=\dfrac{Z^2hc\tilde R}{n^2}$`,[L`$I=\dfrac{Zhc\tilde R}{n}$`,L`$I=hc\tilde R\,n^2/Z^2$`,L`$I=h\nu-\tfrac12m_ev^2$`]),hint:'Ionization = electron ကို n ကနေ ∞ အထိ ဖယ်ထုတ်တာ → E∞ − Eₙ = 0 − Eₙ',why:'I = −Eₙ = Z²hcR̃/n²'},
+   {q:L`$Z^2/n^2$ ကို တွက်ပါ`,type:'num',ans:f,hint:`${Z}² / ${n}² = ${Z*Z} / ${n*n}`,why:'= '+sf(f,4)},
+   {q:'I ကို eV နဲ့ တွက်ပါ',type:'num',ans:I,unit:'eV',hint:`(step 2 အဖြေ) × 13.606 eV`,why:L`$I=`+sf(I,5)+L`\ \text{eV}$`},
+   {q:'kJ mol⁻¹ ကို ပြောင်းပါ',type:'num',ans:I*96.485,unit:'kJ mol⁻¹',hint:'1 eV = 96.485 kJ mol⁻¹',why:L`$`+sf(I,5)+L`\times96.485=`+sf(I*96.485,5)+L`\ \text{kJ mol}^{-1}$`}]};}},
+{t:17,name:'Ionization energy from a series limit',gen(){
+  const lam=+(rnd(800,3700)/10).toFixed(1), nu=1e7/lam, E=nu*K.hc_cm;
+  return {text:`The series limit of a spectral series of an atom is at ${lam} nm. Calculate the ionization energy from the lower level of this series, in eV.`,given:`λ_limit = ${lam} nm`,find:'I (eV)',
+  steps:[
+   {q:'Series limit ဆိုတာ ဘာလဲ?',type:'choice',...ch('Transition from n = ∞ to the lower level — its energy equals the ionization energy from that level',['The longest-wavelength line of the series','The transition from n₁ + 1 to n₁','A forbidden transition']),hint:'Series limit = line တွေ စုသွားတဲ့ နေရာ = n₂ → ∞',why:'ဒါကြောင့် I = hc/λ_limit'},
+   {q:L`$\tilde\nu=1/\lambda$ ကို cm⁻¹ နဲ့ တွက်ပါ`,type:'num',ans:nu,unit:'cm⁻¹',hint:`λ ကို cm ပြောင်း: ${lam} nm = ${sf(lam*1e-7)} cm → ν̃ = 10⁷ / ${lam}`,why:L`$\tilde\nu=`+sf(nu,6)+L`\ \text{cm}^{-1}$`},
+   {q:'I ကို eV နဲ့ တွက်ပါ',type:'num',ans:E/K.eV,unit:'eV',hint:'I = hcν̃ (J) → ÷ 1.602×10⁻¹⁹ ။ အတိုကောက်: 1 cm⁻¹ = 1.2398×10⁻⁴ eV (သို့) I(eV) = 1239.84 / λ(nm)',why:L`$I=`+sf(E/K.eV,5)+L`\ \text{eV}$`}]};}},
+{t:18,name:'Count the nodes of an orbital',gen(){
+  const n=rnd(2,6), l=rnd(0,Math.min(n-1,3));
+  return {text:`How many radial nodes, angular nodes and total nodes does a ${n}${ll[l]} orbital have?`,given:`orbital ${n}${ll[l]}`,find:'radial, angular, total nodes',
+  steps:[
+   {q:`“${ll[l]}” ဆိုတော့ l = ?`,type:'num',ans:l,tol:0,hint:'s = 0, p = 1, d = 2, f = 3',why:`l = ${l}`},
+   {q:'Radial nodes = ?',type:'num',ans:n-l-1,tol:0,hint:'radial nodes = n − l − 1',why:`${n} − ${l} − 1 = ${n-l-1}`},
+   {q:'Angular nodes = ?',type:'num',ans:l,tol:0,hint:'angular nodes = l',why:`${l}`},
+   {q:'Total nodes = ?',type:'num',ans:n-1,tol:0,hint:'total = radial + angular = n − 1',why:`${n-1}`}]};}},
+{t:18,name:'Mean radius ⟨r⟩',gen(){
+  const Z=pick([1,1,2,3]), n=rnd(1,3), l=rnd(0,n-1), a=l*(l+1)/(n*n), br=1+0.5*(1-a), m=n*n/Z*br, at=Z===1?'H':Z===2?'He⁺':'Li²⁺';
+  return {text:`Calculate the mean radius ⟨r⟩ of a ${n}${ll[l]} electron in ${at}, in units of a₀ and in pm (a₀ = 52.9 pm).`,given:`Z = ${Z}, n = ${n}, l = ${l}`,find:'⟨r⟩',
+  steps:[
+   {q:'ဘယ် formula?',type:'choice',...ch(L`$\langle r\rangle=\dfrac{n^2a_0}{Z}\left\{1+\tfrac12\left[1-\dfrac{l(l+1)}{n^2}\right]\right\}$`,[L`$r^*=\dfrac{n^2a_0}{Z}$`,L`$\langle r\rangle=\dfrac{3a_0}{2Z}$ for every orbital`,L`$\langle r\rangle=\dfrac{Za_0}{n^2}$`]),hint:'“mean” = ပျမ်းမျှ = expectation value. r* (most probable) နဲ့ မရောပါနဲ့။',why:'3a₀/2Z က 1s အတွက်ပဲ မှန်တယ်။'},
+   {q:L`$l(l+1)/n^2$ = ?`,type:'num',ans:a,hint:`${l}×${l+1} / ${n*n}`,why:sf(a,4)},
+   {q:L`ကွင်း $\{1+\tfrac12[1-\ldots]\}$ = ?`,type:'num',ans:br,hint:`1 + ½ × (1 − ${sf(a,4)})`,why:sf(br,4)},
+   {q:L`$\langle r\rangle$ in $a_0$ = ?`,type:'num',ans:m,unit:'a₀',hint:`n²/Z × (step 3) = ${n*n}/${Z} × ${sf(br,4)}`,why:sf(m,4)+' a₀'},
+   {q:'⟨r⟩ in pm = ?',type:'num',ans:m*52.9,unit:'pm',hint:'× 52.9 pm',why:sf(m*52.9,4)+' pm'}]};}},
+{t:18,name:'Probability in a small volume (1s)',gen(){
+  const Z=pick([1,1,2]), rr=pick([0,0,26.5,52.9,105.8]), dV=pick([1,1,1.5,2]), a=52.9, p2=Z**3/(Math.PI*a**3)*Math.exp(-2*Z*rr/a);
+  return {text:`What is the probability of finding the 1s electron of ${Z===1?'H':'He⁺'} inside a small volume of ${dV} pm³ located ${rr===0?'at the nucleus':'at r = '+rr+' pm'}? (a₀ = 52.9 pm)`,given:`Z = ${Z}, r = ${rr} pm, δV = ${dV} pm³`,find:'P',
+  steps:[
+   {q:'ဘယ် formula?',type:'choice',...ch(L`$P=\psi^2\delta V,\ \psi^2=\dfrac{Z^3}{\pi a_0^3}e^{-2Zr/a_0}$`,[L`$P=4\pi r^2\psi^2\delta V$`,L`$P=\psi\,\delta V$`,L`$P=r^2R^2$`]),hint:'Volume သေးလေးထဲ → density ψ² × volume။ (4πr² က shell အပါးလေးအတွက်)',why:'small volume → P ≈ ψ²δV'},
+   {q:L`$\psi^2$ = ? (pm⁻³)`,type:'num',ans:p2,unit:'pm⁻³',hint:`Z³/(π × 52.9³) × e^(−2×${Z}×${rr}/52.9)`,why:sf(p2,4)+' pm⁻³'},
+   {q:'P = ?',type:'num',ans:p2*dV,hint:`ψ² × ${dV}`,why:sf(p2*dV,4)}]};}},
+{t:21,name:'Term → levels & spin–orbit energy',gen(){
+  const [Lq,Sq,lab]=pick([[1,0.5,'²P'],[2,0.5,'²D'],[1,1,'³P'],[2,1,'³D'],[3,0.5,'²F']]); const A=pick([20,50,80,120,200]);
+  const Js=[]; for(let J=Math.abs(Lq-Sq);J<=Lq+Sq+1e-9;J++)Js.push(J); const Jm=Js[Js.length-1]; const E=0.5*A*(Jm*(Jm+1)-Lq*(Lq+1)-Sq*(Sq+1));
+  const half=pick([1,2]); const low=half===2?Jm:Js[0]; const fmt=a=>'J = '+a.map(x=>x%1?((x*2)+'/2'):x).join(', ');
+  return {text:`An atom has a ${lab} term with spin–orbit coupling constant Ã = ${A} cm⁻¹ and a subshell that is ${half===1?'less':'more'} than half full. (a) What levels arise? (b) Find the energy (in cm⁻¹) of the level with the largest J. (c) Which level lies lowest?`,given:`term ${lab}, Ã = ${A} cm⁻¹`,find:'J values, E_J, lowest level',
+  steps:[
+   {q:`${lab} မှာ ဘယ်ဘက်ထိပ်ဂဏန်း = 2S+1 ဆိုတော့ S = ?`,type:'num',ans:Sq,hint:'2S + 1 = multiplicity → S = (multiplicity − 1)/2',why:'S = '+Sq},
+   {q:`စာလုံး ${LL[Lq]} ဆိုတော့ L = ?`,type:'num',ans:Lq,tol:0,hint:'S = 0, P = 1, D = 2, F = 3',why:'L = '+Lq},
+   {q:'J တန်ဖိုးတွေ ဘာတွေလဲ?',type:'choice',...ch(fmt(Js),[fmt([Lq+Sq]),fmt(Js.concat([Jm+1])),fmt([Lq,Sq])]),hint:'J = L+S, L+S−1, …, |L−S|',why:fmt(Js)},
+   {q:`J = ${Jm%1?(Jm*2+'/2'):Jm} level ရဲ့ E/hc (cm⁻¹) = ?`,type:'num',ans:E,unit:'cm⁻¹',hint:`E = ½Ã[J(J+1) − L(L+1) − S(S+1)] = ½×${A}×[${Jm*(Jm+1)} − ${Lq*(Lq+1)} − ${Sq*(Sq+1)}]`,why:sf(E,4)+' cm⁻¹'},
+   {q:'ဘယ် level က အနိမ့်ဆုံးလဲ?',type:'choice',...ch('J = '+(low%1?low*2+'/2':low),Js.filter(j=>j!==low).map(j=>'J = '+(j%1?j*2+'/2':j)).concat(['J = '+(Jm+1)])),hint:'Hund ③: half ထက်နည်း → J အငယ်ဆုံး၊ half ထက်များ → J အကြီးဆုံး',why:half===1?'Less than half full → smallest J lowest':'More than half full → largest J lowest'}]};}},
+{t:24,name:'Bond order & magnetism of a diatomic',gen(){
+  const i=pick([1,2,3,6,8,9,10,11,12,13,14,15,16,18,21,22]); const [nm,a,b,q]=SPECIES[i]; const d=diatomic(a,b,q);
+  return {text:`Write the ground-state MO configuration of ${nm}, find its bond order, and say whether it is paramagnetic.`,given:nm,find:'configuration, b, magnetism',
+  steps:[
+   {q:'Electron စုစုပေါင်း = ?',type:'num',ans:d.ne,tol:0,hint:`Z(${a}) + Z(${b}) − charge = ${ZOF[a]} + ${ZOF[b]} ${q>0?'− '+q:q<0?'+ '+(-q):''}`,why:''+d.ne},
+   {q:'MO order ဘယ်ပုံစံ သုံးမလဲ?',type:'choice',...ch(d.nType?'π2p below σ2p (Li₂–N₂ type)':'σ2p below π2p (O₂–Ne₂ type)',[d.nType?'σ2p below π2p (O₂–Ne₂ type)':'π2p below σ2p (Li₂–N₂ type)']),hint:'Electron 14 လုံး (N₂) အထိ → π2p အောက်၊ 15 လုံးကစ → σ2p အောက်',why:d.nType?'≤ 14 electrons':'> 14 electrons'},
+   {q:'Bonding orbital ထဲက electron N = ?',type:'num',ans:d.nb,tol:0,hint:'အောက်ကနေ ၂ လုံးစီ ဖြည့်: σ1s, σ*1s, σ2s, σ*2s, π2p(4), σ2p, π*2p(4), σ*2p — * မပါတာတွေကို ပေါင်း',why:'$'+d.cfg+'$'},
+   {q:'Antibonding orbital ထဲက electron N* = ?',type:'num',ans:d.na,tol:0,hint:'* ပါတဲ့ orbital ထဲက electron တွေကို ပေါင်း',why:'N* = '+d.na},
+   {q:'Bond order b = ?',type:'num',ans:d.bo,hint:'b = ½(N − N*)',why:L`$b=\tfrac12(`+d.nb+'-'+d.na+')='+fr(d.bo)+'$'},
+   {q:'Magnetic property?',type:'choice',...ch(d.unp?'paramagnetic':'diamagnetic',[d.unp?'diamagnetic':'paramagnetic']),hint:'Degenerate π / π* ထဲ electron ၁ လုံးစီ ကျန်နေလား (Hund) — unpaired ရှိရင် paramagnetic',why:d.unp+' unpaired electron(s)<div class="svgbox">'+moSVG(d,nm)+'</div>'}]};}},
+{t:24,name:'Photoelectron spectroscopy',gen(){
+  const lam=pick([58.4,58.4,30.4]), hv=1239.84/lam, I=+(rnd(900,Math.floor(hv*100)-150)/100).toFixed(2), KE=+(hv-I).toFixed(2);
+  return {text:`Radiation of wavelength ${lam} nm ejects electrons from a molecule with kinetic energy ${KE} eV. Calculate the ionization energy of the orbital.`,given:`λ = ${lam} nm, E_k = ${KE} eV`,find:'I (eV)',
+  steps:[
+   {q:'ဘယ် formula?',type:'choice',...ch(L`$h\nu=\tfrac12m_ev^2+I$`,[L`$I=h\nu+\tfrac12m_ev^2$`,L`$I=\tfrac12m_ev^2$`,L`$h\nu=I-E_k$`]),hint:'Photon energy = electron ကို ဖယ်ဖို့ (I) + ကျန်တာ electron ရဲ့ KE',why:'Energy conservation'},
+   {q:'hν ကို eV နဲ့ = ?',type:'num',ans:hv,unit:'eV',hint:'hν = hc/λ, အတိုကောက် E(eV) = 1239.84 / λ(nm)',why:sf(hv,5)+' eV'},
+   {q:'I = ?',type:'num',ans:hv-KE,unit:'eV',hint:'I = hν − E_k',why:sf(hv-KE,5)+' eV'}]};}},
+{t:23,name:'Normalization & energies with overlap',gen(){
+  const S=+(rnd(20,60)/100).toFixed(2), al=-13.6, be=-pick([8,9,10,11,12]); const Np=1/Math.sqrt(2*(1+S)), Nm=1/Math.sqrt(2*(1-S)), Ep=(al+be)/(1+S), Em=(al-be)/(1-S);
+  return {text:`For ψ± = N±(χA ± χB) with overlap S = ${S}, α = ${al} eV and β = ${be} eV: find N₊, N₋, E₊ and E₋.`,given:`S = ${S}, α = ${al} eV, β = ${be} eV`,find:'N±, E±',
+  steps:[
+   {q:'Normalization constant formula?',type:'choice',...ch(L`$N_\pm=\dfrac1{\{2(1\pm S)\}^{1/2}}$`,[L`$N_\pm=\dfrac1{\sqrt2}$`,L`$N_\pm=\dfrac1{2(1\pm S)}$`,L`$N_\pm=\sqrt{1\pm S}$`]),hint:'∫ψ²dτ = N²(1 + 1 ± 2S) = 1 ကနေ ထုတ်',why:'N²·2(1±S) = 1'},
+   {q:'N₊ = ?',type:'num',ans:Np,hint:`1/√(2×(1+${S}))`,why:sf(Np,4)},
+   {q:'N₋ = ?',type:'num',ans:Nm,hint:`1/√(2×(1−${S}))`,why:sf(Nm,4)},
+   {q:'E₊ = ? (eV)',type:'num',ans:Ep,unit:'eV',hint:`E₊ = (α+β)/(1+S) = (${al} + (${be}))/(1+${S})`,why:sf(Ep,4)+' eV'},
+   {q:'E₋ = ? (eV)',type:'num',ans:Em,unit:'eV',hint:`E₋ = (α−β)/(1−S) = (${al} − (${be}))/(1−${S})`,why:sf(Em,4)+' eV — antibonding ပိုတက်တယ်'}]};}},
+{t:25,name:'Mulliken → Pauling electronegativity',gen(){
+  const I=+(rnd(800,1750)/100).toFixed(2), E=+(rnd(5,360)/100).toFixed(2), cm=0.5*(I+E), cp=1.35*Math.sqrt(cm)-1.37;
+  return {text:`An atom has ionization energy ${I} eV and electron affinity ${E} eV. Calculate its Mulliken electronegativity and convert it to the Pauling scale.`,given:`I = ${I} eV, E_ea = ${E} eV`,find:'χ_M, χ_P',
+  steps:[
+   {q:'ဘယ် formula?',type:'choice',...ch(L`$\chi_M=\tfrac12(I+E_{ea})$`,[L`$\chi_M=I-E_{ea}$`,L`$\chi_M=\tfrac12(I-E_{ea})$`,L`$|\chi_A-\chi_B|=\{D_0(AB)-\ldots\}^{1/2}$`]),hint:'I နဲ့ Eea ပေးထားရင် Mulliken (ပျမ်းမျှ)၊ D₀ တွေ ပေးထားရင် Pauling',why:'Mulliken = average of I and Eea'},
+   {q:'χ_M = ?',type:'num',ans:cm,hint:`½(${I} + ${E})`,why:sf(cm,4)},
+   {q:'χ_P = ?',type:'num',ans:cp,hint:'χ_P = 1.35 χ_M^½ − 1.37',why:sf(cp,3)}]};}},
+{t:26,name:'Hückel delocalization energy',gen(){
+  const s=pick([['allyl cation','linear',3,2],['allyl radical','linear',3,3],['allyl anion','linear',3,4],['butadiene','linear',4,4],['benzene','cyclic',6,6],['cyclobutadiene','cyclic',4,4]]); const H=huckel(s[1],s[2],s[3]);
+  const lev=H.gr.map(g=>eTeX(g.x)+(g.d>1?L`\ (\times2)`:'')).join(',\\ ');
+  const wrongs=[L`\alpha\pm\beta`, L`\alpha\pm2\beta,\ \alpha\pm\beta`, L`\alpha+1.618\beta,\ \alpha+0.618\beta,\ \alpha-0.618\beta,\ \alpha-1.618\beta`, L`\alpha+\sqrt2\beta,\ \alpha,\ \alpha-\sqrt2\beta`, L`\alpha+2\beta,\ \alpha,\ \alpha,\ \alpha-2\beta`, L`\alpha+2\beta,\ \alpha+\beta\,(\times2),\ \alpha-\beta\,(\times2),\ \alpha-2\beta`].map(x=>'$'+x+'$');
+  const corr='$'+lev+'$';
+  return {text:`Use the Hückel method to find the π-electron binding energy and the delocalization energy of ${s[0]}.`,given:`${s[0]}: ${s[2]} C atoms (${s[1]==='cyclic'?'ring':'chain'})`,find:'E_π, E_deloc (in terms of α, β)',
+  steps:[
+   {q:'π electron ဘယ်နှလုံး?',type:'num',ans:s[3],tol:0,hint:'C တစ်လုံး π electron 1 လုံး၊ cation ဆို −1၊ anion ဆို +1',why:''+s[3]},
+   {q:'Secular determinant ဖြေရှင်းရင် ထွက်တဲ့ energy level တွေက?',type:'choice',...ch(corr,shuffle(wrongs.filter(w=>w.replace(/\s/g,'')!==corr.replace(/\s/g,''))).slice(0,3)),hint:`${s[1]==='cyclic'?'Ring: E = α + 2β cos(2πk/N)':'Chain: E = α + 2β cos(kπ/(N+1))'}, N = ${s[2]}`,why:'$'+secularTeX(s[1],s[2])+'$'},
+   {q:L`$E_\pi=n\alpha+x\beta$ မှာ $x$ = ?`,type:'num',ans:H.sum,hint:'Level အနိမ့်ဆုံးကနေ ၂ လုံးစီ ဖြည့်ပြီး electron × (β ရှေ့ကဂဏန်း) ကို ပေါင်း',why:L`$E_\pi=`+s[3]+L`\alpha+`+sf(H.sum,4)+L`\beta$<div class="svgbox">`+huckelSVG(H,s[0])+'</div>'},
+   {q:'Localized C=C (ethene-like) bond ဘယ်နှခု ရေးလို့ရလဲ?',type:'num',ans:H.loc/2,tol:0,hint:'Lewis structure မှာ double bond အရေအတွက်။ ethene bond တစ်ခု = 2α + 2β',why:L`$E^{\rm loc}_\pi=`+s[3]+L`\alpha+`+H.loc+L`\beta$`},
+   {q:L`$E_{\rm deloc}=x\beta$ မှာ $x$ = ?`,type:'num',ans:H.deloc,hint:'E_deloc = E_π − E_π(localized) → β ရှေ့ဂဏန်းချင်း နုတ်',why:L`$E_{\rm deloc}=`+sf(H.deloc,4)+L`\beta$`}]};}}
+];
+
+/* ----- practice UI ----- */
+let pT=0, pCur=null, pStep=0, pHint=true;
+try{ pHint=localStorage.getItem('pchemHint')!=='off'; }catch(e){}
+function parseNum(s){ s=String(s).trim().replace(/[−–]/g,'-').replace(/,/g,'').replace(/\s+/g,''); s=s.replace(/[×xX*]10\^?\(?([-+]?\d+)\)?/,'e$1'); if(/^[-+]?(\d+)\/(\d+)$/.test(s)){const [a,b]=s.split('/');return +a/+b;} return parseFloat(s); }
+function buildPractice(){
+  $('#pStrat').innerHTML=STRATEGY;
+  $('#pChips').innerHTML=['All',...Object.keys(TOPICS)].filter(k=>k==='All'||PRACTICE.some(p=>p.t==k)).map(k=>`<button class="chip ${k==='All'?'on':''}" data-k="${k==='All'?0:k}">${k==='All'?'All':'T'+k}</button>`).join('');
+  $$('#pChips .chip').forEach(c=>c.onclick=()=>{pT=+c.dataset.k; $$('#pChips .chip').forEach(x=>x.classList.toggle('on',x===c)); fillPType(); newP();});
+  $('#pType').onchange=newP; $('#pNew').onclick=newP;
+  const tg=$('#pHintToggle'); tg.checked=pHint; tg.onchange=()=>{ pHint=tg.checked; try{localStorage.setItem('pchemHint',pHint?'on':'off')}catch(e){} $('#pHintLab').textContent=pHint?'ON':'OFF'; $('#pCard').classList.toggle('nohint',!pHint); };
+  $('#pHintLab').textContent=pHint?'ON':'OFF';
+  fillPType(); newP();
+}
+function fillPType(){ const list=PRACTICE.map((p,i)=>[p,i]).filter(([p])=>!pT||p.t===pT); $('#pType').innerHTML='<option value="-1">🎲 Random</option>'+list.map(([p,i])=>`<option value="${i}">T${p.t} · ${p.name}</option>`).join(''); }
+function newP(){
+  let idx=+$('#pType').value; if(idx<0){ const pool=PRACTICE.filter(p=>!pT||p.t===pT); pCur=pick(pool); } else pCur=PRACTICE[idx];
+  const pr=pCur.gen(); pr.name=pCur.name; pr.t=pCur.t; pr.tries=pr.steps.map(()=>0); pCur=pr; pStep=0; renderP();
+}
+function stepHTML(s,i){
+  const done=i<pStep, cur=i===pStep;
+  let body='';
+  if(s.type==='choice') body=s.opts.map((o,j)=>`<button class="opt ${done&&j===s.ans?'right':''}" data-j="${j}" ${done?'disabled':''}>${o}</button>`).join('');
+  else body=`<div class="numrow"><input type="text" inputmode="decimal" class="pin" placeholder="e.g. 656.5 or 1.6e-19" ${done?`value="${sf(s.ans,4).replace(/\\times10\^\{(-?\d+)\}/,'e$1')}" disabled`:''}>${s.unit?`<span class="unit">${s.unit}</span>`:''}<button class="btn mint pchk" ${done?'disabled':''}>Check</button></div>`;
+  return `<div class="pstep ${done?'done':''} ${cur?'cur':''}" data-i="${i}">
+    <div class="phd"><span class="pnum">${done?'✓':i+1}</span><div class="mm" style="flex:1">${s.q}</div></div>
+    ${body}
+    <div class="pbtns">${cur?`<button class="btn alt small phint">💡 Hint</button>`:''}${cur&&pCur.tries[i]>=2?`<button class="btn alt small preveal">👀 ဒီအဆင့် အဖြေကြည့်</button>`:''}</div>
+    <div class="phintbox mm" style="display:none">💡 ${s.hint}</div>
+    <div class="pfb mm"></div>
+    ${done?`<div class="pwhy">✅ ${s.why}</div>`:''}
+  </div>`;
+}
+function renderP(){
+  const p=pCur, fin=pStep>=p.steps.length;
+  $('#pCard').innerHTML=`<div class="small"><span class="tbadge">T${p.t}</span> ${p.name}</div>
+   <div class="pq">${p.text}</div>
+   <div class="gf"><div><b>Given</b> ${p.given}</div><div><b>Find</b> ${p.find}</div></div>
+   ${p.steps.slice(0,Math.min(pStep+1,p.steps.length)).map(stepHTML).join('')}
+   ${fin?`<div class="ans mm">🎉 ပြီးပါပြီ! အဆင့် ${p.steps.length} ဆင့်လုံး ကိုယ်တိုင်ဖြေနိုင်ခဲ့တယ်။ စာရွက်ပေါ် တစ်ခါထပ်ချရေးကြည့်ပါ။ <button class="btn small" onclick="newP()" style="margin-left:6px">Next problem ➜</button></div>`:''}`;
+  $('#pCard').classList.toggle('nohint',!pHint);
+  const cur=$('#pCard .pstep.cur'); if(cur){
+    const s=p.steps[pStep];
+    cur.querySelectorAll('.opt').forEach(b=>b.onclick=()=>checkP(+b.dataset.j,b));
+    const inp=cur.querySelector('.pin'); if(inp){ cur.querySelector('.pchk').onclick=()=>checkP(inp.value); inp.onkeydown=e=>{ if(e.key==='Enter') checkP(inp.value); }; }
+    const hb=cur.querySelector('.phint'); if(hb) hb.onclick=()=>{ const box=cur.querySelector('.phintbox'); box.style.display=box.style.display==='none'?'block':'none'; math(box); };
+    const rv=cur.querySelector('.preveal'); if(rv) rv.onclick=()=>{ pStep++; renderP(); };
+  }
+  math($('#pCard'));
+  const last=$('#pCard .pstep.cur')||$('#pCard .ans'); if(last && pStep>0) last.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function checkP(v,btn){
+  const s=pCur.steps[pStep], cur=$('#pCard .pstep.cur'), fb=cur.querySelector('.pfb'); let ok;
+  if(s.type==='choice') ok=v===s.ans;
+  else { const x=parseNum(v); if(isNaN(x)){ fb.innerHTML='<span style="color:#d9534f">ဂဏန်း ရိုက်ထည့်ပါ</span>'; return; }
+    const tol=s.tol===0?1e-9:(s.tol||0.015); ok= s.ans===0? Math.abs(x)<1e-6 : Math.abs(x-s.ans)<=tol*Math.abs(s.ans)+1e-12; }
+  if(ok){ pStep++; renderP(); return; }
+  pCur.tries[pStep]++; if(btn) btn.classList.add('wrong');
+  fb.innerHTML=`<span style="color:#d9534f">❌ မမှန်သေးဘူး — ${pHint?'💡 Hint ကို နှိပ်ကြည့်ပါ':'ထပ်ကြိုးစားကြည့်ပါ'}${s.type==='num'?' (unit နဲ့ 10 ရဲ့ power ကို စစ်ပါ)':''}</span>`;
+  if(pCur.tries[pStep]===2){ const bb=cur.querySelector('.pbtns'); if(!bb.querySelector('.preveal')){ const r=document.createElement('button'); r.className='btn alt small preveal'; r.textContent='👀 ဒီအဆင့် အဖြေကြည့်'; r.onclick=()=>{ pStep++; renderP(); }; bb.appendChild(r);} }
+}
+
 /* ===================== QUIZ UI ===================== */
 let qT=0, qRight=0, qTotal=0, qStreak=0, qCur=null, qDone=false;
 function buildQuiz(){
@@ -922,7 +1133,7 @@ function answer(i){ if(qDone)return; qDone=true; qTotal++; const ok=i===qCur.ans
 function quizTopic(n){ goTab('quiz'); $$('#qChips .chip').find(x=>x.dataset.k==String(n)).click(); }
 
 /* ===================== init ===================== */
-function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildQuiz(); }
+function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildPractice(); buildQuiz(); }
 /* ===================== PWA ===================== */
 try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 let deferredPrompt=null;
