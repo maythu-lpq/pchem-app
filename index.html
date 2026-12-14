@@ -137,6 +137,10 @@ canvas{max-width:100%;background:#fff;border-radius:14px;border:1.5px solid var(
 .swl{font-weight:700;font-size:14px}
 .boxes{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}.bx{text-align:center}.bxa{width:40px;height:40px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:20px;background:#fff}.bxm{font-size:12px;color:var(--soft)}
 .mstab td,.mstab th{text-align:center;padding:4px 8px;border:1px solid var(--line)}
+.recipe>div{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.rn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+.think{background:var(--lav2);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14.5px}
+.bxo .bxa{width:54px;display:flex;justify-content:center;gap:2px}.bxa small{font-size:10px;color:var(--soft)}.big{font-size:20px}.tsbig{font-size:28px;text-align:center}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 .katex-display{margin:.4em 0}
 .small{font-size:13px;color:var(--soft)}
@@ -236,6 +240,52 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 
 <!-- ================= QUIZ ================= -->
 <section id="practice" class="tab">
+  <div class="chips" id="pSub" style="margin:0 0 12px"><button class="chip on" data-s="prac" onclick="subTab('prac')">🪜 Practice ပုစ္ဆာ</button><button class="chip" data-s="learn" onclick="subTab('learn')">📘 Term symbol သင်ခန်းစာ</button></div>
+  <div id="learnWrap" style="display:none">
+   <div class="card">
+    <h2>📘 Term symbol ရှာနည်း — Box နည်း (အလွယ်ဆုံး)</h2>
+    <p class="mm small">Ground-state term symbol ကို ဘယ် atom မဆို ဒီ ၇ ဆင့်နဲ့ ရှာလို့ရတယ်။ အောက်က ဥပမာမှာ အဆင့်တိုင်း 🤔 မေးခွန်းကို ကိုယ်တိုင် အရင်စဉ်းစားပြီးမှ အဖြေကို ကြည့်ပါ။</p>
+    <div class="recipe mm">
+     <div><span class="rn">0</span><span>Configuration ရေး → <b>ပြည့်ပြီးသား subshell ဖြတ်</b> (မပြည့်တဲ့ subshell တစ်ခုပဲ ကြည့်)</span></div>
+     <div><span class="rn">1</span><span><b>Box 2l+1 ခု</b> ဆွဲ → အောက်မှာ mₗ ကို <b>+l ကနေ −l</b> (ဘယ်ကနေ ညာ) ရေး</span></div>
+     <div><span class="rn">2</span><span><b>↑ အရင်</b> ဘယ်ကနေ ညာ ဖြည့် → box ကုန်မှ <b>↓</b> ကို ဘယ်ကနေ ပြန်ဖြည့်</span></div>
+     <div><span class="rn">3</span><span>ဘယ်ဘက်အပေါ် = <b>unpaired + 1</b> (= 2S+1)</span></div>
+     <div><span class="rn">4</span><span>L = electron ရှိတဲ့ box တွေရဲ့ <b>mₗ ပေါင်း</b> → 0 S, 1 P, 2 D, 3 F, 4 G, 5 H</span></div>
+     <div><span class="rn">5</span><span>J: half ထက် <b>နည်း → L − S</b>၊ <b>များ → L + S</b>၊ half အတိအကျ → S (“နည်း နုတ်၊ များ ပေါင်း”)</span></div>
+     <div><span class="rn">6</span><span>ပေါင်းရေး: $^{2S+1}L_J$</span></div>
+    </div>
+   </div>
+   <div class="card">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+     <label class="f" style="flex:1;min-width:180px">ဥပမာ atom / ion ရွေးပါ<select id="lSel"></select></label>
+     <button class="btn alt small" id="lReset">↺ အစကပြန်</button><button class="btn alt small" id="lAll">⏩ အဆင့်အားလုံးပြ</button>
+    </div>
+    <div id="lSteps"></div>
+   </div>
+   <div class="card mm">
+    <h3>📋 Term အားလုံးကို မေးရင် — ဒီဇယားကိုပဲ မှတ်</h3>
+    <div style="overflow-x:auto"><table>
+     <tr><th>Configuration</th><th>Terms (ground term = ပထမဆုံး)</th></tr>
+     <tr><td>s¹</td><td>$^2S$</td></tr>
+     <tr><td>p¹, p⁵</td><td>$^2P$</td></tr>
+     <tr><td>p², p⁴</td><td>$^3P,\ ^1D,\ ^1S$</td></tr>
+     <tr><td>p³</td><td>$^4S,\ ^2D,\ ^2P$</td></tr>
+     <tr><td>d¹, d⁹</td><td>$^2D$</td></tr>
+     <tr><td>d², d⁸</td><td>$^3F,\ ^3P,\ ^1G,\ ^1D,\ ^1S$</td></tr>
+     <tr><td>s², p⁶, d¹⁰ (full)</td><td>$^1S_0$</td></tr>
+    </table></div>
+    <p>💡 <b>Hole rule</b>: electron n လုံး နဲ့ hole (ကျန်နေတဲ့ နေရာ) n ခု က term တူတယ် → p⁴ = p², d⁸ = d², p⁵ = p¹။ ဒါကြောင့် ဇယား တစ်ဝက်ပဲ မှတ်ရတယ်။</p>
+    <p>💡 <b>Term တစ်ခုရဲ့ level အားလုံး</b>: J = L+S ကနေ |L−S| အထိ ၁ စီ လျော့။ ဥပမာ ³P (L=1, S=1) → ³P₂, ³P₁, ³P₀။</p>
+    <h3>⚠️ အမှားများတတ်တာ</h3>
+    <ul>
+     <li>Unpaired အစား electron အရေအတွက် စုစုပေါင်းကို သုံးမိတာ</li>
+     <li>↑ မကုန်ခင် ↓ ကို ထည့်မိတာ (Hund ချိုး)</li>
+     <li>J rule ပြောင်းပြန် (“နည်း နုတ်၊ များ ပေါင်း”)</li>
+     <li>Transition metal <b>ion</b> မှာ 4s electron ကို အရင်ဖယ်ရမှန်း မေ့တာ (Fe²⁺ = 3d⁶, 4s⁰)</li>
+    </ul>
+   </div>
+  </div>
+  <div id="pracWrap">
   <div class="card">
     <h2>🪜 Step-by-step Practice</h2>
     <p class="mm small">ပုစ္ဆာကို ကိုယ်တိုင် တစ်ဆင့်ချင်း ဖြေရမယ်။ အဆင့်တစ်ခု မှန်မှ နောက်တစ်ဆင့် ပွင့်မယ်။ ၂ ခါမှားရင် အဲဒီအဆင့်ရဲ့ အဖြေကို ကြည့်လို့ရတယ်။</p>
@@ -248,6 +298,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
     </div>
   </div>
   <div class="card" id="pCard"></div>
+  </div>
 </section>
 
 <section id="quiz" class="tab">
@@ -565,7 +616,7 @@ const CALCS=[
   let tbl=''; if(MLs.length<=9 && T.micro<=252){ tbl='<div style="overflow-x:auto;margin-top:6px"><table class="mstab"><tr><th>M<sub>L</sub> \\ M<sub>S</sub></th>'+MSs.map(s=>'<th>'+(s%2?(s>0?'+':'−')+Math.abs(s)+'/2':(s>0?'+':s<0?'−':'')+Math.abs(s/2))+'</th>').join('')+'</tr>'+MLs.map(a=>'<tr><th>'+(a>0?'+':'')+a+'</th>'+MSs.map(b=>'<td>'+(T.table[a+','+b]||'')+'</td>').join('')+'</tr>').join('')+'</table><div class="small mm">Microstate ဇယား: M_L အကြီးဆုံးကနေ term တစ်ခုချင်း ဖဲ့ထုတ်ရတယ်။</div></div>'; }
   const levels=[]; T.terms.forEach(t=>{ for(let J=Math.abs(t.L-t.S);J<=t.L+t.S+1e-9;J++) levels.push(tsym(t.L,t.S,J)); });
   st.push(L`$\text{Levels: }`+levels.join(',\\ ')+'$');
-  return steps(st,L`$\text{Ground level: }`+tsym(H.L,H.S,H.J)+'$')+tbl; }},
+  return steps(st,L`$\text{Ground level: }`+tsym(H.L,H.S,H.J)+'$')+tbl+'<div style="margin-top:8px"><button class="btn small" onclick="openLearn()">📘 အဆင့်ဆင့် စဉ်းစားနည်း သင်ခန်းစာ</button></div>'; }},
 
 {id:'sel',t:21,ic:'🚦',title:'Selection rule checker (one-electron atom)',mm:'Orbital တစ်ခုကနေ တစ်ခု ကူးတာ allowed လား forbidden လား',
  tags:'selection rules allowed forbidden transition delta l photon angular momentum',
@@ -839,7 +890,7 @@ function goTab(t){ $$('#nav button').find(b=>b.dataset.t===t).click(); }
 /* ===================== HOME ===================== */
 function buildHome(){
   $('#topicMap').innerHTML=Object.entries(TOPICS).map(([n,t])=>`<div class="topic" style="border-color:${t.col}"><span class="num">T${n}</span><b>${t.name}</b><div class="mm small" style="color:#3a2f4d">${t.mm}</div><div style="margin-top:4px;overflow-x:auto">${t.key}</div>
-   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small alt" onclick="openTopic(${n})">🧮 Calculators</button><button class="btn small alt" onclick="cardTopic(${n})">🃏 Cards</button><button class="btn small alt" onclick="quizTopic(${n})">🎯 Quiz</button></div></div>`).join('');
+   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small alt" onclick="openTopic(${n})">🧮 Calculators</button><button class="btn small alt" onclick="cardTopic(${n})">🃏 Cards</button><button class="btn small alt" onclick="quizTopic(${n})">🎯 Quiz</button>${n==21?'<button class="btn small" onclick="openLearn()">📘 Term symbol သင်ခန်းစာ</button>':''}</div></div>`).join('');
   $('#mapTable').innerHTML='<tr><th>Given (ပေးထားတာ)</th><th>Find (ရှာရမှာ)</th><th>Formula</th><th></th></tr>'+MAP.map(m=>{const c=CALCS.find(c=>c.id===m[2]); return `<tr><td>${m[0]}</td><td>${m[1]}</td><td style="min-width:220px">${c.f.replace(/\$\$/g,'$')}</td><td><button class="btn small" onclick="openCalc('${m[2]}')">Open</button></td></tr>`}).join('');
   math($('#home'));
 }
@@ -981,6 +1032,71 @@ function showCard(){ const c=fcDeck[fcI]; $('#fc').classList.remove('flip'); if(
   $('#fcFront').innerHTML=`<span class="tbadge">T${c.t} · ${TOPICS[c.t].name}</span><div class="term" style="margin-top:12px">${c.star?'<span class="star">⭐</span> ':''}${c.term}</div><p class="small mm">နှိပ်ပြီး လှန်ပါ 👆 · ကိုယ်တိုင် အရင်ပြောကြည့်ပါ</p>`;
   $('#fcBack').innerHTML=backHTML(c); math($('#fcBack')); $('#fcCount').textContent=`${fcI+1} / ${fcDeck.length}`; }
 function cardTopic(n){ goTab('cards'); $$('#fcChips .chip').find(x=>x.dataset.k==String(n)).click(); }
+
+/* ===================== TERM SYMBOL LESSON ===================== */
+const LEX=[
+ ['C','1s² 2s² 2p²','2p',1,2],['N','1s² 2s² 2p³','2p',1,3],['O','1s² 2s² 2p⁴','2p',1,4],['F','1s² 2s² 2p⁵','2p',1,5],
+ ['Na','1s² 2s² 2p⁶ 3s¹','3s',0,1],['Si','[Ne] 3s² 3p²','3p',1,2],['Ti','[Ar] 4s² 3d²','3d',2,2],['V','[Ar] 4s² 3d³','3d',2,3],
+ ['Cr³⁺','[Ar] 3d³  (ion: 4s electron တွေ အရင်ထွက်)','3d',2,3],['Mn²⁺','[Ar] 3d⁵','3d',2,5],['Fe²⁺','[Ar] 3d⁶','3d',2,6],
+ ['Co²⁺','[Ar] 3d⁷','3d',2,7],['Ni²⁺','[Ar] 3d⁸','3d',2,8],['Cu²⁺','[Ar] 3d⁹','3d',2,9]];
+let lx=0, lstep=0, lshow=false;
+const sup=n=>String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+function boxesOrder(l,ne){ const nb=2*l+1, box=[]; for(let m=l;m>=-l;m--) box.push({m,up:0,dn:0});
+  for(let k=0;k<ne;k++){ if(k<nb) box[k].up=k+1; else box[k-nb].dn=k+1; }
+  return '<div class="boxes bxo">'+box.map(b=>`<div class="bx"><div class="bxa">${b.up?'↑<small>'+b.up+'</small>':''}${b.dn?'↓<small>'+b.dn+'</small>':''}</div><div class="bxm">${b.m>0?'+'+b.m:b.m}</div></div>`).join('')+'</div><div class="small mm">မြှားဘေးက ဂဏန်းလေး = ဖြည့်တဲ့ အစဉ်</div>'; }
+function emptyBoxes(l){ const b=[]; for(let m=l;m>=-l;m--) b.push({m,up:0,dn:0}); return boxesHTML(b); }
+function lessonSteps(){
+  const [at,cfg,sub,l,ne]=LEX[lx], nb=2*l+1, H=hundFill(l,ne);
+  const filled=H.box.filter(b=>b.up+b.dn);
+  const half=ne<nb?'less':ne>nb?'more':'exact';
+  return [
+   {t:'Configuration ရေးပြီး မပြည့်သေးတဲ့ subshell ကို ရှာ',
+    think:`${at} ရဲ့ electron configuration ကို ရေးကြည့်ပါ။ ပြည့်နေပြီးသား subshell တွေကို ဖြတ်ပစ်ရင် ဘယ် subshell ကျန်လဲ?`,
+    ans:`<b>${at}: ${cfg}</b><br>ပြည့်ပြီးသား subshell (1s², 2s², 2p⁶ …) တွေက L = 0, S = 0 ဖြစ်လို့ ဘာမှ မပေါင်းထည့်ဘူး → <span class="hl">ဖြတ်ပစ်</span>။<br>ကြည့်ရမှာ <b>${sub}${sup(ne)}</b> တစ်ခုတည်း။`},
+   {t:'Box ဆွဲ၊ အောက်မှာ mₗ ရေး',
+    think:`${sub[1]} subshell မှာ l = ? ဆိုတော့ box ဘယ်နှခု ဆွဲရမလဲ?`,
+    ans:`${sub[1]} → l = ${l} → box = 2l + 1 = <b>${nb} ခု</b>။ အောက်မှာ mₗ ကို <b>ဘယ်ဘက်ကနေ အကြီးဆုံး</b> (+${l}) ကနေ −${l} အထိ ရေး:`+emptyBoxes(l)+`<div class="small mm">s = 1 box, p = 3 boxes, d = 5 boxes, f = 7 boxes</div>`},
+   {t:'Electron ဖြည့် (Hund: ↑ အရင်၊ ↓ နောက်မှ)',
+    think:`Electron ${ne} လုံးကို ဘယ်လို ဖြည့်မလဲ? ↑ ကို အရင်ဖြည့်မလား၊ box တစ်ခုထဲ ↑↓ တန်းထည့်မလား?`,
+    ans:`<b>စည်းကမ်း ၂ ခုပဲ</b>: ① ↑ ကို ဘယ်ကနေ ညာ box တိုင်း တစ်လုံးစီ အရင်ဖြည့် ② box ကုန်မှ ↓ ကို ဘယ်ကနေ ပြန်ဖြည့်။`+boxesOrder(l,ne)},
+   {t:'S ရှာ → ဘယ်ဘက်အပေါ်ဂဏန်း (2S+1)',
+    think:'↓ အဖော်မရှိတဲ့ ↑ (unpaired) ဘယ်နှလုံးလဲ?',
+    ans:`Unpaired = <b>${H.unp}</b> → S = ${H.unp} ÷ 2 = <b>${H.S%1?(H.S*2)+'/2':H.S}</b><br>⭐ <span class="hl">Shortcut: 2S + 1 = unpaired + 1 = ${H.unp+1}</span> ← ဘယ်ဘက်အပေါ်ဂဏန်း`},
+   {t:'L ရှာ → အလယ်စာလုံး',
+    think:'Electron ရှိတဲ့ box တွေ အောက်က mₗ ကို ပေါင်းရင် ဘယ်လောက်လဲ? (↑↓ ရှိတဲ့ box ကို ၂ ခါ ပေါင်း)',
+    ans:`L = ${filled.map(b=>(b.up&&b.dn?`2×(${b.m})`:`(${b.m})`)).join(' + ')} = <b>${H.L}</b><br>ဂဏန်း → စာလုံး: <b>0 S · 1 P · 2 D · 3 F · 4 G · 5 H · 6 I</b> → <b class="big">${LL[H.L]}</b>`+(H.L===0&&ne===nb?'<div class="small mm">Half ပြည့် (↑ တွေချည်း) ဆိုရင် mₗ တွေ ချေသွားလို့ L = 0 အမြဲ → S term</div>':'')},
+   {t:'J ရှာ → ညာဘက်အောက်ဂဏန်း',
+    think:`Electron ${ne} လုံးက box ${nb} ခု (half = ${nb} လုံး) ထက် နည်းလား၊ များလား၊ တူလား?`,
+    ans:(half==='less'?`${ne} &lt; ${nb} → half ထက်နည်း → <b>J = L − S</b> = ${H.L} − ${H.S%1?(H.S*2)+'/2':H.S}`:half==='more'?`${ne} &gt; ${nb} → half ထက်များ → <b>J = L + S</b> = ${H.L} + ${H.S%1?(H.S*2)+'/2':H.S}`:`${ne} = ${nb} → half အတိအကျ → L = 0 → <b>J = S</b>`)+` = <b>${H.J%1?(H.J*2)+'/2':H.J}</b><div class="small mm">မှတ်နည်း: “နည်း နုတ်၊ များ ပေါင်း”</div>`},
+   {t:'ပေါင်းရေး',
+    think:'2S+1, L စာလုံး, J ကို ဘယ်နေရာတွေမှာ ရေးရမလဲ?',
+    ans:`<div class="tsbig">$$`+tsym(H.L,H.S,H.J)+`$$</div><div class="mm">ဘယ်ဘက်အပေါ် = 2S+1 (${2*H.S+1})၊ အလယ် = L စာလုံး (${LL[H.L]})၊ ညာဘက်အောက် = J (${H.J%1?(H.J*2)+'/2':H.J})</div><div class="mm small">ဖတ်ပုံ: “${['singlet','doublet','triplet','quartet','quintet','sextet','septet','octet'][2*H.S]} ${LL[H.L]} ${H.J%1?(H.J*2)+' over 2':H.J}”</div>`}
+  ];
+}
+function renderLesson(){
+  const S=lessonSteps();
+  $('#lSel').innerHTML=LEX.map((e,i)=>`<option value="${i}" ${i===lx?'selected':''}>${e[0]} (${e[2]}${sup(e[4])})</option>`).join('');
+  let h='';
+  S.forEach((s,i)=>{ if(i>lstep) return; const open=i<lstep||lshow;
+    h+=`<div class="pstep ${i<lstep?'done':'cur'}"><div class="phd"><span class="pnum">${i<lstep?'✓':i+1}</span><div style="flex:1"><b class="mm">${s.t}</b></div></div>
+     <div class="think mm">🤔 ${s.think}</div>
+     ${open?`<div class="pwhy mm">${s.ans}</div>`:`<button class="btn alt small lshow">👀 အဖြေပြ (ကိုယ်တိုင် အရင်စဉ်းစားပြီးမှ)</button>`}</div>`; });
+  if(lstep<S.length-1 && lshow) h+=`<div style="text-align:right"><button class="btn" id="lNext">Next step ▶</button></div>`;
+  if(lstep===S.length-1 && lshow) h+=`<div class="ans mm">🎉 ပြီးပြီ! နောက် atom တစ်ခု ရွေးပြီး ထပ်လုပ်ကြည့်ပါ၊ ဒါမှမဟုတ် <button class="btn small" onclick="lessonToPractice()">🪜 ကိုယ်တိုင် ဖြေကြည့်မယ်</button></div>`;
+  $('#lSteps').innerHTML=h;
+  $$('#lSteps .lshow').forEach(b=>b.onclick=()=>{lshow=true;renderLesson();});
+  const nx=$('#lNext'); if(nx) nx.onclick=()=>{lstep++;lshow=false;renderLesson(); const c=$('#lSteps .pstep.cur'); if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  math($('#lSteps'));
+}
+function buildLesson(){
+  $('#lSel').onchange=()=>{lx=+$('#lSel').value;lstep=0;lshow=false;renderLesson();};
+  $('#lAll').onclick=()=>{ lstep=lessonSteps().length-1; lshow=true; renderLesson(); };
+  $('#lReset').onclick=()=>{ lstep=0; lshow=false; renderLesson(); };
+  renderLesson(); math($('#learnWrap'));
+}
+function subTab(s){ $$('#pSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===s)); $('#pracWrap').style.display=s==='prac'?'':'none'; $('#learnWrap').style.display=s==='learn'?'':'none'; }
+function openLearn(){ goTab('practice'); subTab('learn'); }
+function lessonToPractice(){ subTab('prac'); const i=PRACTICE.findIndex(p=>p.name.startsWith('Ground-state')); $('#pType').value=i; if($('#pType').value!=String(i)){ $$('#pChips .chip')[0].click(); $('#pType').value=i; } newP(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 /* ===================== STEP-BY-STEP PRACTICE ===================== */
 function ch(correct,wrongs){ const o=[correct]; wrongs.forEach(w=>{ if(!o.includes(w)) o.push(w); }); const s=shuffle(o.slice(0,4)); return {opts:s, ans:s.indexOf(correct)}; }
@@ -1191,7 +1307,7 @@ function answer(i){ if(qDone)return; qDone=true; qTotal++; const ok=i===qCur.ans
 function quizTopic(n){ goTab('quiz'); $$('#qChips .chip').find(x=>x.dataset.k==String(n)).click(); }
 
 /* ===================== init ===================== */
-function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildPractice(); buildQuiz(); }
+function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildPractice(); buildLesson(); buildQuiz(); }
 /* ===================== PWA ===================== */
 try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 let deferredPrompt=null;
