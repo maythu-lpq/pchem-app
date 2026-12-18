@@ -326,6 +326,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
     <div class="chips" id="pChips"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
       <select id="pType" style="flex:1;min-width:200px"></select>
+      <select id="pOpt" style="display:none;min-width:150px" aria-label="Atom / configuration"></select>
       <button class="btn" id="pNew">🎲 New problem</button>
       <label class="switch"><input type="checkbox" id="pHintToggle"><span class="slider"></span><span class="swl">💡 Hint <b id="pHintLab">ON</b></span></label>
     </div>
@@ -1319,12 +1320,16 @@ function buildLesson(){
 function subTab(s){ $$('#pSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===s)); $('#pracWrap').style.display=s==='prac'?'':'none'; $('#learnWrap').style.display=s==='learn'?'':'none'; }
 function openLearn(){ goTab('practice'); subTab('learn'); }
 function openAllTerms(){ openLearn(); lessonTab('all'); }
-function practiceAll(){ goTab('practice'); subTab('prac'); $$('#pChips .chip')[0].click(); const i=PRACTICE.findIndex(p=>p.name.startsWith('All possible terms — equivalent')); $('#pType').value=i; newP(); window.scrollTo({top:0,behavior:'smooth'}); }
-function lessonToPractice(){ subTab('prac'); const i=PRACTICE.findIndex(p=>p.name.startsWith('Ground-state')); $('#pType').value=i; if($('#pType').value!=String(i)){ $$('#pChips .chip')[0].click(); $('#pType').value=i; } newP(); window.scrollTo({top:0,behavior:'smooth'}); }
+function practiceAll(){ goTab('practice'); subTab('prac'); $$('#pChips .chip')[0].click(); const i=PRACTICE.findIndex(p=>p.name.startsWith('All possible terms — equivalent')); $('#pType').value=i; fillPOpt(); newP(); window.scrollTo({top:0,behavior:'smooth'}); }
+function lessonToPractice(){ subTab('prac'); const i=PRACTICE.findIndex(p=>p.name.startsWith('Ground-state')); $('#pType').value=i; if($('#pType').value!=String(i)){ $$('#pChips .chip')[0].click(); $('#pType').value=i; } fillPOpt(); const gi=OPT_GS.findIndex(o=>o[0]===LEX[lx][0]); if(gi>=0) $('#pOpt').value=gi; newP(); window.scrollTo({top:0,behavior:'smooth'}); }
 
 /* ===================== STEP-BY-STEP PRACTICE ===================== */
 function ch(correct,wrongs){ const o=[correct]; wrongs.forEach(w=>{ if(!o.includes(w)) o.push(w); }); const s=shuffle(o.slice(0,4)); return {opts:s, ans:s.indexOf(correct)}; }
 const STRATEGY='<b>🧭 စာမေးပွဲခန်းမှာ ဘယ်ကစမလဲ — အမြဲ ဒီ ၅ ဆင့်</b><ol style="margin:6px 0 0;padding-left:22px"><li><b>Given</b> — ပေးထားတဲ့ ဂဏန်း၊ unit တွေကို ချရေး</li><li><b>Find</b> — ဘာရှာခိုင်းလဲ (unit ပါ) ချရေး</li><li><b>Formula</b> — Given နဲ့ Find နှစ်ခုလုံးပါတဲ့ formula ကို ရွေးရေး</li><li><b>Substitute</b> — ဂဏန်းအစားထိုး၊ အပိုင်းလိုက် တွက်</li><li><b>Answer + unit</b> — အဖြေ၊ unit၊ အရွယ်အစား သင့်တော်လား စစ်</li></ol>';
+const OPT_GS=[['C','2p²',1,2],['N','2p³',1,3],['O','2p⁴',1,4],['F','2p⁵',1,5],['B','2p¹',1,1],['Si','3p²',1,2],['S','3p⁴',1,4],['Sc','3d¹',2,1],['Ti','3d²',2,2],['V','3d³',2,3],['Cr³⁺','3d³',2,3],['Mn²⁺','3d⁵',2,5],['Fe²⁺','3d⁶',2,6],['Co²⁺','3d⁷',2,7],['Ni²⁺','3d⁸',2,8],['Cu²⁺','3d⁹',2,9]];
+const OPT_EQ=[['C','2p²',1,2],['Si','3p²',1,2],['N','2p³',1,3],['P','3p³',1,3],['O','2p⁴',1,4],['S','3p⁴',1,4],['B','2p¹',1,1],['F','2p⁵',1,5],['Sc','3d¹',2,1],['Ti','3d²',2,2],['Ni²⁺','3d⁸',2,8],['Cu²⁺','3d⁹',2,9]];
+const OPT_NE=[['He*','1s¹ 2s¹',0,0],['C*','2s¹ 2p¹',0,1],['C*','2p¹ 3p¹',1,1],['Ca*','4s¹ 3d¹',0,2],['Si*','3p¹ 3d¹',1,2],['Ti*','3d¹ 4d¹',2,2]];
+const pickI=(arr,sel)=>sel!=null&&sel>=0&&sel<arr.length?arr[sel]:pick(arr);
 const PRACTICE=[
 {t:14,name:'⭐ Angles of the angular momentum vector (2023 Q4 type)',gen(){
   const l=pick([1,2,2,3,0.5,1.5]); const Lm=Math.sqrt(l*(l+1)); const ms=[]; for(let m=l;m>=-l-1e-9;m--) ms.push(m); const mi=pick(ms.filter(m=>m!==0)); const th=Math.acos(mi/Lm)*180/Math.PI;
@@ -1429,8 +1434,8 @@ const PRACTICE=[
    {q:'ဘယ် formula?',type:'choice',...ch(L`$P=\psi^2\delta V,\ \psi^2=\dfrac{Z^3}{\pi a_0^3}e^{-2Zr/a_0}$`,[L`$P=4\pi r^2\psi^2\delta V$`,L`$P=\psi\,\delta V$`,L`$P=r^2R^2$`]),hint:'Volume သေးလေးထဲ → density ψ² × volume။ (4πr² က shell အပါးလေးအတွက်)',why:'small volume → P ≈ ψ²δV'},
    {q:L`$\psi^2$ = ? (pm⁻³)`,type:'num',ans:p2,unit:'pm⁻³',hint:`Z³/(π × 52.9³) × e^(−2×${Z}×${rr}/52.9)`,why:sf(p2,4)+' pm⁻³'},
    {q:'P = ?',type:'num',ans:p2*dV,hint:`ψ² × ${dV}`,why:sf(p2*dV,4)}]};}},
-{t:21,name:'Ground-state term symbol from a configuration',gen(){
-  const [at,l,ne,cfg]=pick([['C','1','2','2p²'],['N','1','3','2p³'],['O','1','4','2p⁴'],['F','1','5','2p⁵'],['B','1','1','2p¹'],['Si','1','2','3p²'],['S','1','4','3p⁴'],['Ti','2','2','3d²'],['V','2','3','3d³'],['Cr³⁺','2','3','3d³'],['Mn²⁺','2','5','3d⁵'],['Fe²⁺','2','6','3d⁶'],['Co²⁺','2','7','3d⁷'],['Ni²⁺','2','8','3d⁸'],['Cu²⁺','2','9','3d⁹'],['Sc','2','1','3d¹']].map(x=>x)).map((x,i)=>i===1||i===2?+x:x);
+{t:21,name:'Ground-state term symbol from a configuration',opts:OPT_GS,gen(sel){
+  const [at,cfg,l,ne]=pickI(OPT_GS,sel);
   const H=hundFill(l,ne), nb=2*l+1, ground='$'+tsym(H.L,H.S,H.J)+'$';
   const Lopts=['S','P','D','F','G','H'];
   const wrongT=[tsym(H.L,H.S,H.L+H.S),tsym(H.L,H.S,Math.abs(H.L-H.S)),tsym(H.L,Math.max(0,H.S-1),H.J),tsym(Math.max(0,H.L-1),H.S,H.J),tsym(H.L+1,H.S,H.J)].map(x=>'$'+x+'$').filter(x=>x!==ground);
@@ -1444,8 +1449,8 @@ const PRACTICE=[
    {q:`L = ${H.L} ရဲ့ စာလုံးက?`,type:'choice',...ch(LL[H.L],shuffle(Lopts.filter(x=>x!==LL[H.L])).slice(0,3)),hint:'0 S, 1 P, 2 D, 3 F, 4 G, 5 H',why:LL[H.L]},
    {q:'Ground level ရဲ့ J = ?',type:'num',ans:H.J,hint:`${ne} electron က box ${nb} ခုရဲ့ half (${nb}) ထက် ${H.half==='less'?'နည်း → J = |L − S|':H.half==='more'?'များ → J = L + S':'အတိအကျ → J = S'}`,why:'J = '+fr(H.J).replace(/\\tfrac\{(\d+)\}\{2\}/,'$1/2')},
    {q:'Ground-state term symbol ကို ရွေးပါ',type:'choice',...ch(ground,[...new Set(wrongT)].slice(0,3)),hint:'²ˢ⁺¹ ကို ဘယ်ဘက်အပေါ်၊ L စာလုံး၊ J ကို ညာဘက်အောက်',why:ground}]};}},
-{t:21,name:'All possible terms — equivalent electrons (p², d² …)',gen(){
-  const [l,ne,lab]=pick([[1,2,'p²'],[1,2,'p²'],[1,3,'p³'],[1,3,'p³'],[1,4,'p⁴'],[1,1,'p¹'],[1,5,'p⁵'],[2,2,'d²'],[2,1,'d¹'],[2,9,'d⁹']]);
+{t:21,name:'All possible terms — equivalent electrons (p², d² …)',opts:OPT_EQ,gen(sel){
+  const [at,cfgE,l,ne]=pickI(OPT_EQ,sel), lab=cfgE.slice(1);
   const nb=2*l+1, micro=binom(2*nb,ne), seq=peel(l,ne), H=hundFill(l,ne);
   const steps=[
    {q:`${lab} မှာ microstate (electron နေရာချပုံ) စုစုပေါင်း ဘယ်နှခုလဲ?`,type:'num',ans:micro,tol:0,
@@ -1460,13 +1465,13 @@ const PRACTICE=[
     hint:'ဖဲ့ထုတ်ခဲ့တဲ့ term တွေ အကုန်ပါရမယ်။ Microstate ပေါင်းလဒ် စစ်: Σ(2L+1)(2S+1) = '+micro,why:`${allS} (Σ = ${seq.map(t=>(2*t.L+1)*(2*t.S+1)).join(' + ')} = ${micro} ✅)`});
   steps.push({q:'ဒီထဲက ground term (Hund) က?',type:'choice',...ch('$'+tsym(H.L,H.S)+'$',seq.filter(t=>!(t.L===H.L&&t.S===H.S)).map(t=>'$'+tsym(t.L,t.S)+'$').concat(termDistractors(tsym(H.L,H.S),2))),
     hint:'Hund ①: 2S+1 အကြီးဆုံး → ② တူရင် L အကြီးဆုံး',why:'$'+tsym(H.L,H.S)+'$'});
-  return {text:`List all the term symbols that arise from a ${lab} configuration and identify the ground term.`,given:`${lab} (equivalent electrons — Pauli ကန့်သတ်ချက် ရှိ)`,find:'all terms ²ˢ⁺¹L, ground term',steps};}},
-{t:21,name:'All possible terms — non-equivalent electrons (2p¹3p¹, 3p¹3d¹ …)',gen(){
-  const [l1,l2,lab]=pick([[0,1,'2s¹ 2p¹'],[1,1,'2p¹ 3p¹'],[0,2,'4s¹ 3d¹'],[1,2,'3p¹ 3d¹'],[0,0,'1s¹ 2s¹'],[2,2,'3d¹ 4d¹']]);
+  return {text:`List all the term symbols that arise from the ground configuration of ${at} (open subshell ${cfgE}) and identify the ground term.`,given:`${at}: ${cfgE} (equivalent electrons — Pauli ကန့်သတ်ချက် ရှိ)`,find:'all terms ²ˢ⁺¹L, ground term',steps};}},
+{t:21,name:'All possible terms — non-equivalent electrons (2p¹3p¹, 3p¹3d¹ …)',opts:OPT_NE,gen(sel){
+  const [atN,lab,l1,l2]=pickI(OPT_NE,sel);
   const Ls=[]; for(let L=Math.abs(l1-l2);L<=l1+l2;L++) Ls.push(L); const terms=[]; [1,0].forEach(S=>Ls.slice().reverse().forEach(L=>terms.push({L,S})));
   const fmtL=a=>'L = '+a.join(', ');
   const Lw=[[l1+l2],[...Ls,l1+l2+1],Ls.length>1?Ls.slice(1):[l1+l2+1]].map(fmtL);
-  return {text:`Find all the term symbols that arise from the excited configuration ${lab}.`,given:`${lab}: l₁ = ${l1}, l₂ = ${l2}, subshell မတူ (non-equivalent)`,find:'all terms',
+  return {text:`Find all the term symbols that arise from the excited configuration ${lab} (${atN}, * = excited atom).`,given:`${lab}: l₁ = ${l1}, l₂ = ${l2}, subshell မတူ (non-equivalent)`,find:'all terms',
   steps:[
    {q:'Electron နှစ်လုံးက subshell မတူတော့ Pauli ကြောင့် ဖယ်ရမယ့် term ရှိသလား?',type:'choice',...ch('မရှိဘူး — L နဲ့ S ပေါင်းစပ်လို့ရတာ အကုန်ရ',['ရှိတယ် — microstate ဇယား ဆွဲရမယ်','Triplet တွေ အကုန် ဖယ်ရမယ်']),hint:'n သို့ l မတူရင် quantum number ၄ ခုလုံး တူဖို့ မဖြစ်နိုင် → Pauli ပြဿနာ မရှိ',why:'Non-equivalent → အကုန်ရ (ဇယား မလို)'},
    {q:'L တန်ဖိုးတွေက?',type:'choice',...ch(fmtL(Ls),Lw.filter(x=>x!==fmtL(Ls))),hint:`L = l₁+l₂, l₁+l₂−1, …, |l₁−l₂| = ${l1+l2} … ${Math.abs(l1-l2)}`,why:fmtL(Ls)+' → '+Ls.map(L=>LL[L]).join(', ')},
@@ -1539,15 +1544,18 @@ function buildPractice(){
   $('#pStrat').innerHTML=STRATEGY;
   $('#pChips').innerHTML=['All',...Object.keys(TOPICS)].filter(k=>k==='All'||PRACTICE.some(p=>p.t==k)).map(k=>`<button class="chip ${k==='All'?'on':''}" data-k="${k==='All'?0:k}">${k==='All'?'All':'T'+k}</button>`).join('');
   $$('#pChips .chip').forEach(c=>c.onclick=()=>{pT=+c.dataset.k; $$('#pChips .chip').forEach(x=>x.classList.toggle('on',x===c)); fillPType(); newP();});
-  $('#pType').onchange=newP; $('#pNew').onclick=newP;
+  $('#pType').onchange=()=>{fillPOpt();newP();}; $('#pOpt').onchange=newP; $('#pNew').onclick=newP;
   const tg=$('#pHintToggle'); tg.checked=pHint; tg.onchange=()=>{ pHint=tg.checked; try{localStorage.setItem('pchemHint',pHint?'on':'off')}catch(e){} $('#pHintLab').textContent=pHint?'ON':'OFF'; $('#pCard').classList.toggle('nohint',!pHint); };
   $('#pHintLab').textContent=pHint?'ON':'OFF';
   fillPType(); newP();
 }
-function fillPType(){ const list=PRACTICE.map((p,i)=>[p,i]).filter(([p])=>!pT||p.t===pT); $('#pType').innerHTML='<option value="-1">🎲 Random</option>'+list.map(([p,i])=>`<option value="${i}">T${p.t} · ${p.name}</option>`).join(''); }
+function fillPType(){ setTimeout(fillPOpt,0); const list=PRACTICE.map((p,i)=>[p,i]).filter(([p])=>!pT||p.t===pT); $('#pType').innerHTML='<option value="-1">🎲 Random</option>'+list.map(([p,i])=>`<option value="${i}">T${p.t} · ${p.name}</option>`).join(''); }
+function fillPOpt(){ const idx=+$('#pType').value, P=PRACTICE[idx], el=$('#pOpt');
+  if(idx>=0&&P&&P.opts){ el.innerHTML='<option value="-1">🎲 Random atom</option>'+P.opts.map((o,i)=>`<option value="${i}">${o[0]} (${o[1]})</option>`).join(''); el.style.display=''; }
+  else { el.innerHTML=''; el.style.display='none'; } }
 function newP(){
-  let idx=+$('#pType').value; if(idx<0){ const pool=PRACTICE.filter(p=>!pT||p.t===pT); pCur=pick(pool); } else pCur=PRACTICE[idx];
-  const pr=pCur.gen(); pr.name=pCur.name; pr.t=pCur.t; pr.tries=pr.steps.map(()=>0); pCur=pr; pStep=0; renderP();
+  let idx=+$('#pType').value, sel; if(idx<0){ const pool=PRACTICE.filter(p=>!pT||p.t===pT); pCur=pick(pool); } else { pCur=PRACTICE[idx]; if(pCur.opts) sel=+$('#pOpt').value; }
+  const pr=pCur.gen(sel); pr.name=pCur.name; pr.t=pCur.t; pr.tries=pr.steps.map(()=>0); pCur=pr; pStep=0; renderP();
 }
 function stepHTML(s,i){
   const done=i<pStep, cur=i===pStep;
