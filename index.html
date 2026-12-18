@@ -143,6 +143,8 @@ canvas{max-width:100%;background:#fff;border-radius:14px;border:1.5px solid var(
 .rn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
 .think{background:var(--lav2);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14.5px}
 .bxo .bxa{width:54px;display:flex;justify-content:center;gap:2px}.bxa small{font-size:10px;color:var(--soft)}.big{font-size:20px}.tsbig{font-size:28px;text-align:center}
+.whybox{background:#ffecec;border-left:4px solid #ff7b7b;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}
+.opts-done .opt{margin:5px 0;padding:6px 12px}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 .katex-display{margin:.4em 0}
 .small{font-size:13px;color:var(--soft)}
@@ -1205,6 +1207,57 @@ function termDistractors(c,n){ const o=[]; const pool=[]; for(let L=0;L<=4;L++) 
 function listTeX(ts){ return '$'+ts.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$'; }
 
 /* ===================== ALL-TERMS WALKTHROUGH ===================== */
+/* ===================== explained choices for term symbols ===================== */
+const fS=x=>x%1?(x*2)+'/2':String(x);
+const TS=(L,S)=>'$'+tsym(L,S)+'$';
+function chx(correct,wrongs){ const seen=new Set([correct]), items=[[correct,null]]; wrongs.forEach(([t,w])=>{ if(!seen.has(t)&&items.length<4){ seen.add(t); items.push([t,w]); } });
+  const sh=shuffle(items); return {opts:sh.map(x=>x[0]), ans:sh.findIndex(x=>x[1]===null), whys:sh.map(x=>x[1])}; }
+function fact(n){ let r=1; for(let i=2;i<=n;i++) r*=i; return r; }
+function microList(l,ne){ const so=[]; for(let m=l;m>=-l;m--){ so.push([m,1]); so.push([m,-1]); } const out=[];
+  (function rec(st,pk){ if(pk.length===ne){ out.push(pk.slice()); return; } for(let i=st;i<so.length;i++){ pk.push(so[i]); rec(i+1,pk); pk.pop(); } })(0,[]); return out; }
+const mTxt=a=>'('+a.map(p=>mlTxt(p[0],p[1])).join(',')+')';
+function qMicro(l,ne){ const nb=2*l+1, c=binom(2*nb,ne), w=[];
+  if(nb>=ne) w.push([String(binom(nb,ne)),`ဒါ C(${nb}, ${ne}) — box ${nb} ခုကိုပဲ ရေတွက်မိတယ်။ Box တစ်ခုမှာ ↑ နဲ့ ↓ နေရာ ၂ ခု ရှိလို့ spin-orbital = ${2*nb} ခု → C(${2*nb}, ${ne})`]);
+  w.push([String((2*nb)**ne),`${2*nb}^${ne} က electron တစ်လုံးချင်း နေရာ ${2*nb} ခုစီ ရွေးလို့ရသလို တွက်ထားတာ။ Electron တွေက ခွဲခြားလို့မရ၊ နေရာတစ်ခုမှာ တစ်လုံးပဲ (Pauli) → combination C(n, k) သုံးရမယ်`]);
+  if(ne>1) w.push([String(c*fact(ne)),`အစဉ်ကိုပါ ရေတွက်မိတယ် (permutation)။ (1⁺,0⁻) နဲ့ (0⁻,1⁺) က microstate တစ်ခုတည်း → ${ne}! နဲ့ စားရမယ်`]);
+  w.push([String(c+nb),'တွက်ချက်မှု မှားနေတယ် — C(n,k) = n! / (k!(n−k)!) ကို ပြန်တွက်ကြည့်']);
+  return chx(String(c),w); }
+function qPauli(l,ne){ const all=shuffle(microList(l,ne)); const ok=all.slice(0,3); const b=all.find(a=>a[0][0]!==a[1][0])||all[0];
+  const bad=b.slice(); bad[1]=bad[0].slice(); const badT=mTxt(bad);
+  return {q:'ဒီ microstate တွေထဲက ဘယ်ဟာက Pauli ကြောင့် <b>ရေးလို့မရ</b> လဲ?',...chx(badT,ok.map(a=>[mTxt(a),`${mTxt(a)} မှာ mₗ ရော spin ရော တူတဲ့ electron ၂ လုံး မရှိဘူး → ရေးလို့ရတယ် (Pauli မချိုး)။ ⁺/⁻ မတူရင် mₗ တူလည်း ရတယ်၊ mₗ မတူရင် spin တူလည်း ရတယ်`])),
+    note:`${badT} မှာ ${mlTxt(bad[0][0],bad[0][1])} နှစ်ခါ ပါနေတယ် → mₗ နဲ့ mₛ နှစ်ခုလုံး တူ → quantum number ၄ ခုလုံးတူ → Pauli ချိုး ❌`}; }
+function qCell(l,ne){ const cnt=microCounts(l,ne); let best=null; Object.keys(cnt).forEach(k=>{ const [a,b]=k.split(',').map(Number); if(a>=0&&b>=0&&(!best||cnt[k]>cnt[best])) best=k; });
+  const [a,b]=best.split(',').map(Number), c=cnt[best]; const list=microList(l,ne).filter(x=>x.reduce((s,p)=>s+p[0],0)===a&&x.reduce((s,p)=>s+p[1],0)===b).map(mTxt).join(' ');
+  const w=[c-1,c+1,c+2,Math.max(0,c-2)].filter(x=>x>=0&&x!==c).map(x=>[String(x),`M_L = ${a}, M_S = ${fS(b/2)} ဖြစ်တဲ့ microstate တွေကို ပြန်ရေကြည့်: ${list} → ${c} ခု`]);
+  return {q:`M_L = ${a}, M_S = ${fS(b/2)} ကွက်ထဲမှာ microstate ဘယ်နှခု ရှိလဲ?`,...chx(String(c),w),cellList:list}; }
+function qPeel(t){ const before=t.before, L=t.L, S=t.S; let smaxG=-99; Object.keys(before).forEach(k=>{ if(before[k]>0){ const b=+k.split(',')[1]; if(b>smaxG) smaxG=b; } });
+  const w=[];
+  if(smaxG>2*S) w.push([TS(L,smaxG/2),`M_S = ${fS(smaxG/2)} ကွက်က M_L = ${L} row (အဝါ) ထဲမှာ ဗလာ (·)။ M_S ကို ဇယားတစ်ခုလုံးထဲက မဟုတ်ဘဲ <b>M_L အကြီးဆုံး row ထဲကပဲ</b> ယူရမယ် → S = ${fS(S)}`]);
+  else w.push([TS(L,S+1),`M_L = ${L} row ထဲမှာ M_S = ${fS(S+1)} ကွက်က ဗလာ (·)။ ဂဏန်းရှိတဲ့ M_S အကြီးဆုံးက ${fS(S)} → S = ${fS(S)}, 2S+1 = ${2*S+1}`]);
+  if(L>0) w.push([TS(L-1,S),`M_L အကြီးဆုံး (ဂဏန်းရှိတဲ့ အပေါ်ဆုံး) row က M_L = ${L} → L = ${L}။ L = ${L-1} row ကို ယူမိတာ — အပေါ်ဆုံး row ကနေ အမြဲစ`]);
+  w.push([TS(L+1,S),`L = ${L} ရဲ့ စာလုံးက ${LL[L]} (0 S, 1 P, 2 D, 3 F, 4 G)။ ${LL[L+1]} က L = ${L+1}`]);
+  if(S>0) w.push(['$'+`{}^{${fS(S)}}\\mathrm{${LL[L]}}`+'$',`ဘယ်ဘက်အပေါ်ဂဏန်းက S မဟုတ်ဘဲ 2S+1 = ${2*S+1}`]);
+  else w.push(['$'+`{}^{0}\\mathrm{${LL[L]}}`+'$','ဘယ်ဘက်အပေါ်ဂဏန်းက S (= 0) မဟုတ်ဘဲ 2S+1 = 1']);
+  return chx(TS(L,S),w); }
+function qList(seq,micro){ const srt=[...seq].sort((a,b)=>b.S-a.S||b.L-a.L), lt=a=>'$'+a.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$', last=seq[seq.length-1], w=[];
+  if(seq.length>1) w.push([lt(srt.filter(t=>t!==last)),`${TS(last.L,last.S)} ကို မေ့သွားတယ်။ ဇယားထဲမှာ microstate ${(2*last.L+1)*(2*last.S+1)} ခု ကျန်နေသေးတယ် — ပေါင်းလဒ် ${micro} ဖြစ်မှ ပြီးမယ်`]);
+  const sing=srt.filter(t=>t.S===0).sort((a,b)=>b.L-a.L)[0];
+  if(sing&&!seq.some(t=>t.L===sing.L&&t.S===1)) w.push([lt(srt.concat([{L:sing.L,S:1}])),`${TS(sing.L,1)} မရှိဘူး — subshell တူ electron ဆိုတော့ M_L = ${sing.L} ဖြစ်ဖို့ electron တွေ mₗ တူ box ထဲ ↑↓ ဝင်ရ → spin parallel မဖြစ်နိုင် (Pauli) → ဇယားမှာ M_L = ${sing.L}, M_S = 1 ကွက် ဗလာ`]);
+  w.push([lt(srt.map(t=>({L:t.L,S:t.S===0?1:(t.S===1?0:t.S)}))),'Singlet နဲ့ triplet ကို ပြောင်းပြန် ရေးမိတယ် — term တစ်ခုစီရဲ့ S ကို ဇယားက M_S အကြီးဆုံးကနေ ယူ']);
+  w.push([lt(srt.concat([{L:0,S:srt[0].S}])),'အပိုတစ်ခု ထည့်မိတယ် — microstate ပေါင်းလဒ် '+micro+' ကို ကျော်သွားမယ်']);
+  return chx(lt(srt),w); }
+function qGround(seq,l,ne){ const H=hundFill(l,ne), w=[];
+  seq.forEach(t=>{ if(t.L===H.L&&t.S===H.S) return; w.push([TS(t.L,t.S), t.S<H.S?`Hund ①: 2S+1 အကြီးဆုံးကို အရင်ကြည့်။ ${TS(t.L,t.S)} (2S+1 = ${2*t.S+1}) က ${TS(H.L,H.S)} (2S+1 = ${2*H.S+1}) ထက် နိမ့်`: `S တူရင် Hund ②: L အကြီးဆုံးက ground။ ${TS(H.L,H.S)} က L = ${H.L} ပိုကြီး`]); });
+  return chx(TS(H.L,H.S),w); }
+function qNE(l1,l2){ const Ls=[]; for(let L=l1+l2;L>=Math.abs(l1-l2);L--) Ls.push(L); const ts=[]; [1,0].forEach(S=>Ls.forEach(L=>ts.push({L,S}))); const lt=a=>'$'+a.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$', fl=a=>'L = '+a.join(', ');
+  const top=ts[0]; const Js=[]; for(let j=top.L+1;j>=Math.abs(top.L-1);j--) Js.push(j); const fj=a=>'J = '+a.join(', ');
+  return {
+   pauli:chx('မဖယ်ရ — L, S ပေါင်းစပ်ပုံ အကုန်ရ',[['ဖယ်ရမယ် — p² လို microstate ဇယား ဆွဲရမယ်','Subshell မတူ (n သို့ l မတူ) ရင် electron ၂ လုံးရဲ့ quantum number ၄ ခုလုံး ဘယ်တော့မှ မတူနိုင် → Pauli ကန့်သတ်ချက် မရှိ → ဇယား မလို'],['Triplet တွေ အကုန်ဖယ်ရမယ်','Triplet (spin parallel) ဖြစ်ဖို့ electron ၂ လုံးက နေရာ (orbital) မတူရင် ရတယ် — ဒီမှာ subshell ကိုက မတူလို့ triplet ရတယ်']]),
+   L:chx(fl(Ls),[[fl([l1+l2]),`အကြီးဆုံး L = ${l1+l2} တစ်ခုတည်း မဟုတ် — |l₁ − l₂| = ${Math.abs(l1-l2)} အထိ ၁ စီလျော့`],[fl([...new Set([l1,l2])]),'l₁, l₂ ကို ကူးရေးမိတယ် — L = l₁+l₂, …, |l₁−l₂| (vector ပေါင်း)'],[fl([l1+l2+1,...Ls]),`L က l₁+l₂ = ${l1+l2} ထက် မကျော်ဘူး`]]),
+   S:chx('S = 1, 0',[['S = 1/2','½ က electron တစ်လုံးစာ။ ၂ လုံးဆို ½+½ = 1 နဲ့ ½−½ = 0'],['S = 1 only','Spin antiparallel (S = 0, singlet) လည်း ရတယ်'],['S = 0 only','Subshell မတူလို့ parallel (S = 1, triplet) လည်း ရတယ်']]),
+   all:chx(lt(ts),[[lt(ts.filter(t=>t.S===1)),'Singlet (S = 0) တွေ မေ့နေတယ် — L တိုင်းကို ¹ ရော ³ ရော တွဲ'],[lt(ts.filter(t=>t.S===0)),'Triplet (S = 1) တွေ မေ့နေတယ်'],[lt(ts.slice(0,ts.length-1)),`${TS(ts[ts.length-1].L,0)} ကို မေ့ — L တန်ဖိုး ${Ls.length} ခု × S 2 ခု = ${ts.length} term`]]),
+   J:chx(fj(Js),[[fj([top.L]),`S = 1 ဆိုတော့ J = L+1, L, L−1 — L တစ်ခုတည်း မဟုတ်`],[fj([top.L+1]),'J အကြီးဆုံးတစ်ခုပဲ မဟုတ် — |L−S| ထိ ၁ စီလျော့'],[fj([top.L+2,...Js]),`J က L+S = ${top.L+1} ထက် မကျော်`]]),top,Ls,ts}; }
+
 const AEX=[['p² (C, Si)',1,2],['p³ (N, P)',1,3],['p⁴ (O, S)',1,4],['d² (Ti)',2,2],['2p¹ 3p¹ (excited)',[1,1]],['2s¹ 2p¹ (excited)',[0,1]],['3p¹ 3d¹ (excited)',[1,2]]];
 let ax=0, astep=0, ashow=false;
 const mlTxt=(m,s)=>(m<0?'−'+(-m):m)+(s>0?'⁺':'⁻');
@@ -1215,45 +1268,45 @@ function quadList(l,ne){ const so=[]; for(let m=l;m>=-l;m--){ so.push([m,1]); so
   return '<div style="overflow-x:auto"><table class="mstab qlist"><tr><th>M<sub>L</sub></th><th>M<sub>S</sub></th><th>Microstates (mₗ ပေါ်က ⁺ = ↑, ⁻ = ↓)</th><th>#</th></tr>'+keys.map(k=>{const [a,b]=k.split(',').map(Number); return `<tr><td>${a}</td><td>${b%2?b+'/2':b/2}</td><td style="text-align:left">${rows[k].join(' ')}</td><td>${rows[k].length}</td></tr>`;}).join('')+'</table></div>'; }
 function allWalkSteps(){
   const [lab,l,ne]=AEX[ax];
-  if(Array.isArray(l)){ const [l1,l2]=l; const Ls=[]; for(let L=l1+l2;L>=Math.abs(l1-l2);L--) Ls.push(L); const ts=[]; [1,0].forEach(S=>Ls.forEach(L=>ts.push({L,S})));
-    const lev=ts.map(t=>{const J=[]; for(let j=t.L+t.S;j>=Math.abs(t.L-t.S);j--) J.push(tsym(t.L,t.S,j)); return J.join(',\\ ');}).join(L`;\ \ `);
+  if(Array.isArray(l)){ const [l1,l2]=l, Q=qNE(l1,l2); const lev=Q.ts.map(t=>{const J=[]; for(let j=t.L+t.S;j>=Math.abs(t.L-t.S);j--) J.push(tsym(t.L,t.S,j)); return J.join(',\\ ');}).join(L`;\ \ `);
     return [
-     {t:'Electron နှစ်လုံး subshell တူလား မတူလား?',think:`${lab} — electron နှစ်လုံးက n သို့ l မတူဘူး။ Pauli ကြောင့် ဖယ်ရမယ့် term ရှိမလား?`,ans:'Subshell မတူရင် quantum number ၄ ခုလုံး တူဖို့ မဖြစ်နိုင် → Pauli ကန့်သတ်ချက် <b>မရှိ</b> → microstate ဇယား <b>မလို</b>။ L နဲ့ S ပေါင်းစပ်ပုံ အကုန်ရတယ်။'},
-     {t:'L တန်ဖိုးတွေ ရှာ',think:`l₁ = ${l1}, l₂ = ${l2}။ L က ဘယ်ကနေ ဘယ်အထိ ရမလဲ?`,ans:`L = l₁+l₂ ကနေ |l₁−l₂| အထိ ၁ စီလျော့ → L = <b>${Ls.join(', ')}</b> → <b>${Ls.map(x=>LL[x]).join(', ')}</b>`},
-     {t:'S တန်ဖိုးတွေ ရှာ',think:'Electron ၂ လုံး (s = ½ စီ) ဆိုရင် S = ?',ans:'S = ½ + ½ = <b>1</b> (triplet, 2S+1 = 3) နဲ့ |½ − ½| = <b>0</b> (singlet, 2S+1 = 1)'},
-     {t:'တွဲပြီး term အားလုံး ရေး',think:'L တစ်ခုချင်းစီကို S = 1 ရော S = 0 ရော တွဲရင်?',ans:`Term ${ts.length} ခု: $`+ts.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$'},
-     {t:'J level တွေ (ဆရာ J ပါ မေးရင်)',think:'Term တစ်ခုချင်းစီရဲ့ J = L+S … |L−S|',ans:'$'+lev+'$'}];
-  }
-  const nb=2*l+1, micro=binom(2*nb,ne), seq=peel(l,ne), H=hundFill(l,ne);
+     {t:'Pauli ကြောင့် term ဖယ်ရမလား?',think:`${lab} — electron ၂ လုံးက subshell မတူဘူး။ ဘာလုပ်ရမလဲ?`,ch:Q.pauli,ans:'Subshell မတူ → Pauli ကန့်သတ်ချက် မရှိ → ဇယား မလို၊ ပေါင်းစပ်ပုံ အကုန်ရ'},
+     {t:'L တန်ဖိုးတွေ',think:`l₁ = ${l1}, l₂ = ${l2}။ L တွေက?`,ch:Q.L,ans:`L = l₁+l₂ … |l₁−l₂| = <b>${Q.Ls.join(', ')}</b> → ${Q.Ls.map(x=>LL[x]).join(', ')}`},
+     {t:'S တန်ဖိုးတွေ',think:'Electron ၂ လုံးရဲ့ S က?',ch:Q.S,ans:'S = 1 (triplet) နဲ့ 0 (singlet)'},
+     {t:'Term အားလုံး',think:'L တစ်ခုချင်းကို S နဲ့ တွဲရင်?',ch:Q.all,ans:`Term ${Q.ts.length} ခု: $`+Q.ts.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$'},
+     {t:'J levels',think:`${TS(Q.top.L,1)} term ရဲ့ J တွေက?`,ch:Q.J,ans:'J level အားလုံး: $'+lev+'$'}]; }
+  const nb=2*l+1, micro=binom(2*nb,ne), seq=peel(l,ne), H=hundFill(l,ne), P=qPauli(l,ne), C=qCell(l,ne);
   const st=[
-   {t:'Microstate ဘယ်နှခုလဲ',think:`${lab}: box ${nb} ခု, spin-orbital ${2*nb} ခု ထဲကို electron ${ne} လုံး ထည့်ပုံ ဘယ်နှမျိုးလဲ?`,ans:`C(${2*nb}, ${ne}) = <b>${micro}</b> microstates။ ဒီဂဏန်းကို နောက်ဆုံးမှာ စစ်ဖို့ သုံးမယ်။`},
-   {t:'Microstate တွေ ချရေး (တစ်ပိုင်းတည်း ရေးရင် လုံလောက်)',think:`${micro} ခုလုံး ရေးရင် ရှည်လွန်းတယ်။ ဘယ်အပိုင်းကိုပဲ ရေးရင် ရမလဲ? ပြီးတော့ Pauli အရ ဘာကို မရေးရဘူးလဲ?`,
-    ans:`<b>M_L ≥ 0 နဲ့ M_S ≥ 0</b> ပဲ ရေးပါ (ကျန်တာ အနုတ်ဘက်မှာ တူတူပဲ ပြန်ထွက်လို့)။<br>⚠️ mₗ တူ spin တူ ၂ လုံး မရ (ဥပမာ (1⁺,1⁺) ❌)။ ⚠️ (1⁺,0⁻) နဲ့ (0⁻,1⁺) က တစ်ခုတည်း — ထပ်မရေးနဲ့။`+quadList(l,ne)},
-   {t:'M_L / M_S ဇယား ဆွဲ',think:'အပေါ်က list ကို M_L (row) × M_S (column) ဇယားထဲ အရေအတွက်နဲ့ ထည့်ပါ',ans:msTable(seq[0].before)}];
+   {t:'Microstate ဘယ်နှခုလဲ',think:`${lab}: box ${nb} ခု (spin-orbital ${2*nb} ခု) ထဲကို electron ${ne} လုံး ထည့်ပုံ ဘယ်နှမျိုး?`,ch:qMicro(l,ne),ans:`C(${2*nb}, ${ne}) = <b>${micro}</b> microstates`},
+   {t:'Pauli — ဘာကို မရေးရလဲ',think:P.q,ch:P,ans:P.note+`<br>ဒါကြောင့် <b>M_L ≥ 0, M_S ≥ 0</b> အပိုင်းကိုပဲ ချရေး (ကျန်တာ symmetric):`+quadList(l,ne)},
+   {t:'M_L / M_S ဇယား',think:C.q+' (အပေါ်က list ကို ကြည့်)',ch:C,ans:`${C.cellList} → ဇယား:`+msTable(seq[0].before)}];
   seq.forEach((t,k)=>{ const used=(2*t.L+1)*(2*t.S+1);
-   st.push({t:`Term ${k+1} ကို ဖဲ့ထုတ်`,think:'ကျန်တဲ့ ဇယားမှာ M_L အကြီးဆုံး row က ဘယ်ဟာလဲ? အဲဒီ row ထဲ ဂဏန်းရှိတဲ့ M_S အကြီးဆုံးက?'+msTable(t.before),
-    ans:`အဝါ row: M_L(max) = ${t.L} → <b>L = ${t.L} (${LL[t.L]})</b>၊ M_S(max) = ${t.S%1?(t.S*2)+'/2':t.S} → <b>S = ${t.S%1?(t.S*2)+'/2':t.S}</b> → <span class="big">$${tsym(t.L,t.S)}$</span><br>ဒီ term က M_L = ${t.L?'−'+t.L+'…+'+t.L:'0'}, M_S = ${t.S?'−'+(t.S%1?(t.S*2)+'/2':t.S)+'…+'+(t.S%1?(t.S*2)+'/2':t.S):'0'} ကွက်တိုင်းက တစ်ခုစီ ယူသွားတယ် = (2L+1)(2S+1) = ${2*t.L+1}×${2*t.S+1} = <b>${used}</b> microstates`+msTable(t.before,t.L)+(k<seq.length-1?'<div class="small mm">ဖယ်ပြီး ကျန်တာနဲ့ နောက် term ဆက်ရှာ ⬇</div>':'<div class="small mm">ဒါ နောက်ဆုံး term — ဇယား ကုန်ပြီ ✅</div>')}); });
-  st.push({t:'စစ်ဆေး',think:'ရလာတဲ့ term တွေရဲ့ (2L+1)(2S+1) ပေါင်းလဒ်က microstate စုစုပေါင်းနဲ့ ညီလား?',ans:`${seq.map(t=>(2*t.L+1)*(2*t.S+1)).join(' + ')} = <b>${micro}</b> ✅ → term အားလုံး: $${seq.map(t=>tsym(t.L,t.S)).join(',\\ ')}$`});
+   st.push({t:`Term ${k+1} ကို ဖဲ့ထုတ်`,think:'ကျန်တဲ့ ဇယား (M_L အကြီးဆုံး row = အဝါ) ကနေ ထွက်မယ့် term က?'+msTable(t.before,t.L),ch:qPeel(t),
+    ans:`M_L(max) = ${t.L} → L = ${t.L} (${LL[t.L]})၊ အဲဒီ row ထဲ M_S(max) = ${fS(t.S)} → S = ${fS(t.S)} → <span class="big">${TS(t.L,t.S)}</span>၊ microstate (2L+1)(2S+1) = <b>${used}</b> ခု ဖယ်`+(k<seq.length-1?' → ကျန်တာနဲ့ ဆက်ရှာ ⬇':' → ဇယား ကုန်ပြီ ✅')}); });
   const sorted=[...seq].sort((a,b)=>b.S-a.S||b.L-a.L);
+  st.push({t:'Term အားလုံး + စစ်ဆေး',think:'ရလာတဲ့ term အားလုံးက?',ch:qList(seq,micro),ans:`${seq.map(t=>(2*t.L+1)*(2*t.S+1)).join(' + ')} = ${micro} ✅`});
   const lev=sorted.map(t=>{const J=[]; for(let j=t.L+t.S;j>=Math.abs(t.L-t.S)-1e-9;j--) J.push(tsym(t.L,t.S,j)); return J.join(',\\ ');}).join(L`;\ \ `);
-  st.push({t:'Hund နဲ့ စီ၊ J level တွေ ရေး',think:'ဘယ် term က အနိမ့်ဆုံးလဲ? (S အကြီးဆုံး → L အကြီးဆုံး) Term တစ်ခုချင်းစီရဲ့ J တွေက?',
-   ans:`Energy အနိမ့် → အမြင့်: $${sorted.map(t=>tsym(t.L,t.S)).join(' < ')}$ (Hund ① ② — ground term ကိုပဲ သေချာတယ်)<br>J levels: $${lev}$<br>Ground level: <b>$${tsym(H.L,H.S,H.J)}$</b>`});
+  st.push({t:'Ground term (Hund)',think:'ဒီထဲက ground term က?',ch:qGround(seq,l,ne),ans:`Energy: $${sorted.map(t=>tsym(t.L,t.S)).join(' < ')}$<br>J levels: $${lev}$<br>Ground level: <b>$${tsym(H.L,H.S,H.J)}$</b>`});
   return st;
 }
+let aSteps=null, aWrong=[];
 function renderAllW(){
-  const S=allWalkSteps();
+  if(!aSteps) aSteps=allWalkSteps(); const S=aSteps;
   $('#aSel').innerHTML=AEX.map((e,i)=>`<option value="${i}" ${i===ax?'selected':''}>${e[0]}</option>`).join('');
   let h=''; S.forEach((s,i)=>{ if(i>astep) return; const open=i<astep||ashow;
-    h+=`<div class="pstep ${i<astep?'done':'cur'}"><div class="phd"><span class="pnum">${i<astep?'✓':i+1}</span><div style="flex:1"><b class="mm">${s.t}</b></div></div>
-     <div class="think mm">🤔 ${s.think}</div>${open?`<div class="pwhy mm">${s.ans}</div>`:`<button class="btn alt small ashow">👀 အဖြေပြ (ကိုယ်တိုင် အရင်စဉ်းစားပြီးမှ)</button>`}</div>`; });
+    let body='';
+    if(open) body=`<div class="opts-done">${s.ch.opts.map((o,j)=>`<div class="opt ${j===s.ch.ans?'right':''}" style="cursor:default">${o}</div>`).join('')}</div><div class="pwhy mm">✅ ${s.ans}</div>`;
+    else body=s.ch.opts.map((o,j)=>`<button class="opt ${aWrong.includes(j)?'wrong':''}" data-j="${j}">${'ABCD'[j]}. ${o}</button>`).join('')+aWrong.map(j=>`<div class="whybox mm"><b>❌ ${'ABCD'[j]} ဘာကြောင့်မှားလဲ:</b> ${s.ch.whys[j]}</div>`).join('')+`<div style="text-align:right;margin-top:6px"><button class="btn alt small ashow">👀 အဖြေကြည့်</button></div>`;
+    h+=`<div class="pstep ${i<astep?'done':'cur'}"><div class="phd"><span class="pnum">${i<astep?'✓':i+1}</span><div style="flex:1"><b class="mm">${s.t}</b></div></div><div class="think mm">🤔 ${s.think}</div>${body}</div>`; });
   if(astep<S.length-1&&ashow) h+=`<div style="text-align:right"><button class="btn" id="aNext">Next step ▶</button></div>`;
-  if(astep===S.length-1&&ashow) h+=`<div class="ans mm">🎉 ပြီးပြီ! နောက် configuration ရွေးပြီး ထပ်လုပ်ကြည့်ပါ၊ ဒါမှမဟုတ် <button class="btn small" onclick="practiceAll()">🪜 ကိုယ်တိုင် ဖြေကြည့်မယ်</button></div>`;
+  if(astep===S.length-1&&ashow) h+=`<div class="ans mm">🎉 ပြီးပြီ! နောက် configuration ရွေးပြီး ထပ်လုပ်ကြည့်ပါ၊ ဒါမှမဟုတ် <button class="btn small" onclick="practiceAll()">🪜 ပုစ္ဆာ ဖြေကြည့်မယ်</button></div>`;
   $('#aSteps').innerHTML=h;
+  $$('#aSteps .pstep.cur button.opt').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, s=S[astep]; if(j===s.ch.ans){ ashow=true; } else if(!aWrong.includes(j)) aWrong.push(j); renderAllW(); const w=$$('#aSteps .whybox'); if(w.length&&!ashow) w[w.length-1].scrollIntoView({behavior:'smooth',block:'nearest'}); });
   $$('#aSteps .ashow').forEach(b=>b.onclick=()=>{ashow=true;renderAllW();});
-  const nx=$('#aNext'); if(nx) nx.onclick=()=>{astep++;ashow=false;renderAllW(); const c=$('#aSteps .pstep.cur'); if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  const nx=$('#aNext'); if(nx) nx.onclick=()=>{astep++;ashow=false;aWrong=[];renderAllW(); const c=$('#aSteps .pstep.cur'); if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'});};
   math($('#aSteps'));
 }
-function buildAllW(){ $('#aSel').onchange=()=>{ax=+$('#aSel').value;astep=0;ashow=false;renderAllW();}; $('#aAll').onclick=()=>{astep=allWalkSteps().length-1;ashow=true;renderAllW();}; $('#aReset').onclick=()=>{astep=0;ashow=false;renderAllW();}; renderAllW(); }
+function buildAllW(){ const reset=()=>{aSteps=null;aWrong=[];}; $('#aSel').onchange=()=>{ax=+$('#aSel').value;astep=0;ashow=false;reset();renderAllW();}; $('#aAll').onclick=()=>{ if(!aSteps) aSteps=allWalkSteps(); astep=aSteps.length-1;ashow=true;aWrong=[];renderAllW();}; $('#aReset').onclick=()=>{astep=0;ashow=false;reset();renderAllW();}; renderAllW(); }
 function lessonTab(w){ $$('#lSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.w===w)); $('#lGS').style.display=w==='gs'?'':'none'; $('#lAllW').style.display=w==='all'?'':'none'; }
 
 /* ===================== TERM SYMBOL LESSON ===================== */
@@ -1452,32 +1505,25 @@ const PRACTICE=[
 {t:21,name:'All possible terms — equivalent electrons (p², d² …)',opts:OPT_EQ,gen(sel){
   const [at,cfgE,l,ne]=pickI(OPT_EQ,sel), lab=cfgE.slice(1);
   const nb=2*l+1, micro=binom(2*nb,ne), seq=peel(l,ne), H=hundFill(l,ne);
-  const steps=[
-   {q:`${lab} မှာ microstate (electron နေရာချပုံ) စုစုပေါင်း ဘယ်နှခုလဲ?`,type:'num',ans:micro,tol:0,
-    hint:`Spin-orbital = box × 2 = ${2*nb} ခု။ အဲဒီထဲက electron ${ne} လုံး ရွေးထည့်ပုံ = C(${2*nb}, ${ne}) = ${2*nb}! / (${ne}! × ${2*nb-ne}!)`,
-    why:`${micro} microstates။ M_L = Σmₗ, M_S = Σmₛ နဲ့ ခွဲရေရင် ဒီဇယားရတယ်:`+msTable(seq[0].before)}];
-  seq.forEach((t,k)=>{ const c=tsym(t.L,t.S), used=(2*t.L+1)*(2*t.S+1);
-    steps.push({q:`<b>Term ${k+1}:</b> ကျန်တဲ့ ဇယားမှာ <b>M_L အကြီးဆုံး row</b> ကိုရှာပြီး အဲဒီ row ထဲက <b>M_S အကြီးဆုံး</b> ကို ယူရင် ဘယ် term ထွက်လဲ?`+msTable(t.before,t.L),type:'choice',...ch('$'+c+'$',termDistractors(c,3)),
-     hint:`အဝါရောင် row: M_L အကြီးဆုံး = ${t.L} → L = ${t.L}။ အဲဒီ row မှာ ဂဏန်းရှိတဲ့ M_S အကြီးဆုံး → S။ ပြီးရင် ²ˢ⁺¹L`,
-     why:`$${c}$ — L = ${t.L}, S = ${t.S%1?(t.S*2)+'/2':t.S}။ ဒီ term က microstate (2L+1)(2S+1) = ${2*t.L+1}×${2*t.S+1} = <b>${used}</b> ခု ယူသွားလို့ ဇယားကနေ ဖယ်ပြီး နောက် term ဆက်ရှာ`+(k===seq.length-1?' → ဇယား ကုန်ပြီ ✅':'')}); });
-  const all=listTeX(seq), allS=listTeX([...seq].sort((a,b)=>b.S-a.S||b.L-a.L));
-  steps.push({q:`${lab} ကနေ ထွက်တဲ့ term အားလုံးက?`,type:'choice',...ch(allS,[listTeX(seq.slice(0,-1)), listTeX(seq.concat([{L:seq[0].L,S:seq[0].S+1}])), listTeX(seq.map(t=>({L:t.L,S:t.S===0?1:0})))].filter(x=>x!==allS)),
-    hint:'ဖဲ့ထုတ်ခဲ့တဲ့ term တွေ အကုန်ပါရမယ်။ Microstate ပေါင်းလဒ် စစ်: Σ(2L+1)(2S+1) = '+micro,why:`${allS} (Σ = ${seq.map(t=>(2*t.L+1)*(2*t.S+1)).join(' + ')} = ${micro} ✅)`});
-  steps.push({q:'ဒီထဲက ground term (Hund) က?',type:'choice',...ch('$'+tsym(H.L,H.S)+'$',seq.filter(t=>!(t.L===H.L&&t.S===H.S)).map(t=>'$'+tsym(t.L,t.S)+'$').concat(termDistractors(tsym(H.L,H.S),2))),
-    hint:'Hund ①: 2S+1 အကြီးဆုံး → ② တူရင် L အကြီးဆုံး',why:'$'+tsym(H.L,H.S)+'$'});
+  const steps=[{q:`${lab} မှာ microstate စုစုပေါင်း ဘယ်နှခုလဲ?`,type:'choice',...qMicro(l,ne),
+    hint:`Spin-orbital = box × 2 = ${2*nb} ခု → C(${2*nb}, ${ne})`,why:`${micro} microstates။ M_L, M_S နဲ့ ခွဲရေရင်:`+msTable(seq[0].before)}];
+  seq.forEach((t,k)=>{ const used=(2*t.L+1)*(2*t.S+1);
+    steps.push({q:`<b>Term ${k+1}:</b> ကျန်တဲ့ ဇယားမှာ M_L အကြီးဆုံး row (အဝါ) ထဲက M_S အကြီးဆုံး ကိုယူရင် ဘယ် term လဲ?`+msTable(t.before,t.L),type:'choice',...qPeel(t),
+     hint:`အဝါ row: M_L = ${t.L} → L။ အဲဒီ row ထဲ ဂဏန်းရှိတဲ့ M_S အကြီးဆုံး → S။ ²ˢ⁺¹L`,
+     why:`${TS(t.L,t.S)} — (2L+1)(2S+1) = ${used} microstates ဖယ်`+(k===seq.length-1?' → ဇယား ကုန်ပြီ ✅':'')}); });
+  steps.push({q:`${lab} ကနေ ထွက်တဲ့ term အားလုံးက?`,type:'choice',...qList(seq,micro),hint:'Σ(2L+1)(2S+1) = '+micro+' ဖြစ်ရမယ်',why:`Σ = ${seq.map(t=>(2*t.L+1)*(2*t.S+1)).join(' + ')} = ${micro} ✅`});
+  steps.push({q:'Ground term (Hund) က?',type:'choice',...qGround(seq,l,ne),hint:'Hund ①: 2S+1 အကြီးဆုံး → ② တူရင် L အကြီးဆုံး',why:TS(H.L,H.S)});
   return {text:`List all the term symbols that arise from the ground configuration of ${at} (open subshell ${cfgE}) and identify the ground term.`,given:`${at}: ${cfgE} (equivalent electrons — Pauli ကန့်သတ်ချက် ရှိ)`,find:'all terms ²ˢ⁺¹L, ground term',steps};}},
 {t:21,name:'All possible terms — non-equivalent electrons (2p¹3p¹, 3p¹3d¹ …)',opts:OPT_NE,gen(sel){
-  const [atN,lab,l1,l2]=pickI(OPT_NE,sel);
-  const Ls=[]; for(let L=Math.abs(l1-l2);L<=l1+l2;L++) Ls.push(L); const terms=[]; [1,0].forEach(S=>Ls.slice().reverse().forEach(L=>terms.push({L,S})));
-  const fmtL=a=>'L = '+a.join(', ');
-  const Lw=[[l1+l2],[...Ls,l1+l2+1],Ls.length>1?Ls.slice(1):[l1+l2+1]].map(fmtL);
+  const [atN,lab,l1,l2]=pickI(OPT_NE,sel), Q=qNE(l1,l2);
   return {text:`Find all the term symbols that arise from the excited configuration ${lab} (${atN}, * = excited atom).`,given:`${lab}: l₁ = ${l1}, l₂ = ${l2}, subshell မတူ (non-equivalent)`,find:'all terms',
   steps:[
-   {q:'Electron နှစ်လုံးက subshell မတူတော့ Pauli ကြောင့် ဖယ်ရမယ့် term ရှိသလား?',type:'choice',...ch('မရှိဘူး — L နဲ့ S ပေါင်းစပ်လို့ရတာ အကုန်ရ',['ရှိတယ် — microstate ဇယား ဆွဲရမယ်','Triplet တွေ အကုန် ဖယ်ရမယ်']),hint:'n သို့ l မတူရင် quantum number ၄ ခုလုံး တူဖို့ မဖြစ်နိုင် → Pauli ပြဿနာ မရှိ',why:'Non-equivalent → အကုန်ရ (ဇယား မလို)'},
-   {q:'L တန်ဖိုးတွေက?',type:'choice',...ch(fmtL(Ls),Lw.filter(x=>x!==fmtL(Ls))),hint:`L = l₁+l₂, l₁+l₂−1, …, |l₁−l₂| = ${l1+l2} … ${Math.abs(l1-l2)}`,why:fmtL(Ls)+' → '+Ls.map(L=>LL[L]).join(', ')},
-   {q:'S တန်ဖိုးတွေက? (electron ၂ လုံး)',type:'choice',...ch('S = 1, 0',['S = 1','S = 0','S = 1/2']),hint:'s₁ + s₂ = ½ + ½ = 1, |½ − ½| = 0',why:'S = 1 (triplet), 0 (singlet)'},
-   {q:'Term ဘယ်နှခု ထွက်လဲ?',type:'num',ans:terms.length,tol:0,hint:`L တန်ဖိုး ${Ls.length} ခု × S တန်ဖိုး 2 ခု`,why:`${Ls.length} × 2 = ${terms.length}`},
-   {q:'Term အားလုံးက?',type:'choice',...ch(listTeX(terms),[listTeX(terms.filter(t=>t.S===0)),listTeX(terms.filter(t=>t.S===1)),listTeX(terms.concat([{L:l1+l2+1,S:1}]))].filter(x=>x!==listTeX(terms))),hint:'L တစ်ခုချင်းစီကို ¹ (singlet) ရော ³ (triplet) ရော တွဲ',why:listTeX(terms)}]};}},
+   {q:'Pauli ကြောင့် ဖယ်ရမယ့် term ရှိသလား?',type:'choice',...Q.pauli,hint:'n သို့ l မတူရင် quantum number ၄ ခုလုံး တူဖို့ မဖြစ်နိုင်',why:'Non-equivalent → အကုန်ရ'},
+   {q:'L တန်ဖိုးတွေက?',type:'choice',...Q.L,hint:`L = l₁+l₂ … |l₁−l₂|`,why:'L = '+Q.Ls.join(', ')},
+   {q:'S တန်ဖိုးတွေက?',type:'choice',...Q.S,hint:'½ + ½ နဲ့ ½ − ½',why:'S = 1, 0'},
+   {q:'Term ဘယ်နှခု?',type:'num',ans:Q.ts.length,tol:0,hint:`L ${Q.Ls.length} ခု × S 2 ခု`,why:''+Q.ts.length},
+   {q:'Term အားလုံးက?',type:'choice',...Q.all,hint:'L တိုင်းကို ¹ ရော ³ ရော',why:'$'+Q.ts.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$'},
+   {q:`${TS(Q.top.L,1)} ရဲ့ J တွေက?`,type:'choice',...Q.J,hint:'J = L+S … |L−S|',why:'J = '+[...Array(Q.top.L+2).keys()].reverse().filter(j=>j>=Math.abs(Q.top.L-1)).join(', ')}]};}},
 {t:21,name:'Term → levels & spin–orbit energy',gen(){
   const [Lq,Sq,lab]=pick([[1,0.5,'²P'],[2,0.5,'²D'],[1,1,'³P'],[2,1,'³D'],[3,0.5,'²F']]); const A=pick([20,50,80,120,200]);
   const Js=[]; for(let J=Math.abs(Lq-Sq);J<=Lq+Sq+1e-9;J++)Js.push(J); const Jm=Js[Js.length-1]; const E=0.5*A*(Jm*(Jm+1)-Lq*(Lq+1)-Sq*(Sq+1));
@@ -1596,6 +1642,8 @@ function checkP(v,btn){
     const tol=s.tol===0?1e-9:(s.tol||0.015); ok= s.ans===0? Math.abs(x)<1e-6 : Math.abs(x-s.ans)<=tol*Math.abs(s.ans)+1e-12; }
   if(ok){ pStep++; renderP(); return; }
   pCur.tries[pStep]++; if(btn) btn.classList.add('wrong');
+  if(s.type==='choice'&&s.whys&&s.whys[v]){ const d=document.createElement('div'); d.className='whybox mm'; d.innerHTML=`<b>❌ ${'ABCD'[v]} ဘာကြောင့်မှားလဲ:</b> `+s.whys[v]; fb.innerHTML=''; fb.appendChild(d); math(d);
+    if(pCur.tries[pStep]===2){ const bb=cur.querySelector('.pbtns'); if(!bb.querySelector('.preveal')){ const r=document.createElement('button'); r.className='btn alt small preveal'; r.textContent='👀 ဒီအဆင့် အဖြေကြည့်'; r.onclick=()=>{ pStep++; renderP(); }; bb.appendChild(r);} } return; }
   fb.innerHTML=`<span style="color:#d9534f">❌ မမှန်သေးဘူး — ${pHint?'💡 Hint ကို နှိပ်ကြည့်ပါ':'ထပ်ကြိုးစားကြည့်ပါ'}${s.type==='num'?' (unit နဲ့ 10 ရဲ့ power ကို စစ်ပါ)':''}</span>`;
   if(pCur.tries[pStep]===2){ const bb=cur.querySelector('.pbtns'); if(!bb.querySelector('.preveal')){ const r=document.createElement('button'); r.className='btn alt small preveal'; r.textContent='👀 ဒီအဆင့် အဖြေကြည့်'; r.onclick=()=>{ pStep++; renderP(); }; bb.appendChild(r);} }
 }
