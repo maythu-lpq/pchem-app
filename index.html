@@ -559,7 +559,7 @@ const CALCS=[
  run(v){ const l=v.l, Lm=Math.sqrt(l*(l+1)); if(l<=0) return '<div class="warn mm">l &gt; 0 ထည့်ပါ (l = 0 ဆို angular momentum 0)</div>'; const ms=[]; for(let m=l;m>=-l-1e-9;m--) ms.push(m);
   return steps([L`$|\boldsymbol l|=\{`+fr(l)+'('+fr(l+1)+L`)\}^{1/2}\hbar=\sqrt{`+sf(l*(l+1),4)+L`}\,\hbar=`+sf(Lm,4)+L`\,\hbar$`,
    L`$m_l=`+ms.map(fr).join(',\\ ')+L`\ (2l+1=`+ms.length+L`\text{ orientations})$`,
-   '$$\\begin{aligned}'+ms.map(m=>L`m_l=`+fr(m)+L`:&\quad\cos\theta=\frac{`+fr(m)+'}{'+sf(Lm,4)+'}='+sf(m/Lm,4)+L`&&\Rightarrow\ \theta=`+(Math.acos(m/Lm)*180/Math.PI).toFixed(1)+L`^\circ`).join(L`\\`)+'\\end{aligned}$$'],
+   '$$\\begin{aligned}'+ms.map(m=>L`m_l=`+fr(m)+L`:&\quad\cos\theta=\frac{`+fr(m)+'}{'+sf(Lm,4)+'}='+sf(m/Lm,4)+L`\ \Rightarrow\ \theta=`+(Math.acos(m/Lm)*180/Math.PI).toFixed(1)+L`^\circ`).join(L`\\`)+'\\end{aligned}$$'],
    L`$\theta=`+ms.map(m=>(Math.acos(m/Lm)*180/Math.PI).toFixed(1)+L`^\circ`).join(',\\ ')+'$')+'<div class="svgbox" style="text-align:center">'+vecSVG(l)+'</div><div class="small mm">💡 θ က ဘယ်တော့မှ 0° မဖြစ်ဘူး (mₗ ≤ l &lt; √(l(l+1)))။ ဒါကြောင့် vector ကို z-axis အတိအကျ ညွှန်လို့ မရ (uncertainty)။</div>'; }},
 {id:'rotor',t:14,ic:'🌀',title:'Rigid rotor / particle on a sphere: E, degeneracy, B, transitions',mm:'Diatomic လှည့်ခြင်း: I, E_l, 2l+1, rotational constant, l → l+1 line',
  tags:'rigid rotor particle on a sphere rotational constant moment of inertia degeneracy rotation three dimensions microwave',
@@ -1231,7 +1231,7 @@ function allWalkSteps(){
    {t:'M_L / M_S ဇယား ဆွဲ',think:'အပေါ်က list ကို M_L (row) × M_S (column) ဇယားထဲ အရေအတွက်နဲ့ ထည့်ပါ',ans:msTable(seq[0].before)}];
   seq.forEach((t,k)=>{ const used=(2*t.L+1)*(2*t.S+1);
    st.push({t:`Term ${k+1} ကို ဖဲ့ထုတ်`,think:'ကျန်တဲ့ ဇယားမှာ M_L အကြီးဆုံး row က ဘယ်ဟာလဲ? အဲဒီ row ထဲ ဂဏန်းရှိတဲ့ M_S အကြီးဆုံးက?'+msTable(t.before),
-    ans:`အဝါ row: M_L(max) = ${t.L} → <b>L = ${t.L} (${LL[t.L]})</b>၊ M_S(max) = ${t.S%1?(t.S*2)+'/2':t.S} → <b>S = ${t.S%1?(t.S*2)+'/2':t.S}</b> → <span class="big">$${tsym(t.L,t.S)}$</span><br>ဒီ term က M_L = −${t.L}…+${t.L}, M_S = −${t.S%1?(t.S*2)+'/2':t.S}…+${t.S%1?(t.S*2)+'/2':t.S} ကွက်တိုင်းက တစ်ခုစီ ယူသွားတယ် = (2L+1)(2S+1) = ${2*t.L+1}×${2*t.S+1} = <b>${used}</b> microstates`+msTable(t.before,t.L)+(k<seq.length-1?'<div class="small mm">ဖယ်ပြီး ကျန်တာနဲ့ နောက် term ဆက်ရှာ ⬇</div>':'<div class="small mm">ဒါ နောက်ဆုံး term — ဇယား ကုန်ပြီ ✅</div>')}); });
+    ans:`အဝါ row: M_L(max) = ${t.L} → <b>L = ${t.L} (${LL[t.L]})</b>၊ M_S(max) = ${t.S%1?(t.S*2)+'/2':t.S} → <b>S = ${t.S%1?(t.S*2)+'/2':t.S}</b> → <span class="big">$${tsym(t.L,t.S)}$</span><br>ဒီ term က M_L = ${t.L?'−'+t.L+'…+'+t.L:'0'}, M_S = ${t.S?'−'+(t.S%1?(t.S*2)+'/2':t.S)+'…+'+(t.S%1?(t.S*2)+'/2':t.S):'0'} ကွက်တိုင်းက တစ်ခုစီ ယူသွားတယ် = (2L+1)(2S+1) = ${2*t.L+1}×${2*t.S+1} = <b>${used}</b> microstates`+msTable(t.before,t.L)+(k<seq.length-1?'<div class="small mm">ဖယ်ပြီး ကျန်တာနဲ့ နောက် term ဆက်ရှာ ⬇</div>':'<div class="small mm">ဒါ နောက်ဆုံး term — ဇယား ကုန်ပြီ ✅</div>')}); });
   st.push({t:'စစ်ဆေး',think:'ရလာတဲ့ term တွေရဲ့ (2L+1)(2S+1) ပေါင်းလဒ်က microstate စုစုပေါင်းနဲ့ ညီလား?',ans:`${seq.map(t=>(2*t.L+1)*(2*t.S+1)).join(' + ')} = <b>${micro}</b> ✅ → term အားလုံး: $${seq.map(t=>tsym(t.L,t.S)).join(',\\ ')}$`});
   const sorted=[...seq].sort((a,b)=>b.S-a.S||b.L-a.L);
   const lev=sorted.map(t=>{const J=[]; for(let j=t.L+t.S;j>=Math.abs(t.L-t.S)-1e-9;j--) J.push(tsym(t.L,t.S,j)); return J.join(',\\ ');}).join(L`;\ \ `);
