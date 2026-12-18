@@ -136,6 +136,7 @@ canvas{max-width:100%;background:#fff;border-radius:14px;border:1.5px solid var(
 .switch input:focus-visible+.slider{outline:3px solid var(--lav)}
 .swl{font-weight:700;font-size:14px}
 .boxes{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}.bx{text-align:center}.bxa{width:40px;height:40px;border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font-size:20px;background:#fff}.bxm{font-size:12px;color:var(--soft)}
+.qlist td:nth-child(3){font-family:Nunito,sans-serif;font-size:13px;line-height:1.7}
 .mstab .hirow td,.mstab .hirow th{background:var(--sun)}
 .mstab td,.mstab th{text-align:center;padding:4px 8px;border:1px solid var(--line)}
 .recipe>div{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
@@ -167,7 +168,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 <header>
   <span class="atoms">⚛️🌈🧪</span>
   <h1>P Chem Hub</h1>
-  <p>Quantum Chemistry Final Review · Atkins <i>Quanta, Matter, and Change</i> 2e · Topics 17, 18, 21, 23–26</p>
+  <p>Quantum Chemistry Final Review · Atkins <i>Quanta, Matter, and Change</i> 2e · Topics 12–18, 21, 23–26</p>
 </header>
 <nav id="nav">
   <button data-t="home" class="on">🏠 Home<small class="mm">ပင်မ</small></button>
@@ -243,6 +244,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 <section id="practice" class="tab">
   <div class="chips" id="pSub" style="margin:0 0 12px"><button class="chip on" data-s="prac" onclick="subTab('prac')">🪜 Practice ပုစ္ဆာ</button><button class="chip" data-s="learn" onclick="subTab('learn')">📘 Term symbol သင်ခန်းစာ</button></div>
   <div id="learnWrap" style="display:none">
+   <div class="chips" id="lSub" style="margin:0 0 12px"><button class="chip on" data-w="gs" onclick="lessonTab('gs')">⭐ Ground-state term</button><button class="chip" data-w="all" onclick="lessonTab('all')">🧩 Possible term အားလုံး</button></div>
+   <div id="lGS">
    <div class="card">
     <h2>📘 Term symbol ရှာနည်း — Box နည်း (အလွယ်ဆုံး)</h2>
     <p class="mm small">Ground-state term symbol ကို ဘယ် atom မဆို ဒီ ၇ ဆင့်နဲ့ ရှာလို့ရတယ်။ အောက်က ဥပမာမှာ အဆင့်တိုင်း 🤔 မေးခွန်းကို ကိုယ်တိုင် အရင်စဉ်းစားပြီးမှ အဖြေကို ကြည့်ပါ။</p>
@@ -262,6 +265,17 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
      <button class="btn alt small" id="lReset">↺ အစကပြန်</button><button class="btn alt small" id="lAll">⏩ အဆင့်အားလုံးပြ</button>
     </div>
     <div id="lSteps"></div>
+   </div>
+   </div>
+   <div id="lAllW" style="display:none">
+   <div class="card">
+    <h2>🧩 Possible term အားလုံး — တစ်ဆင့်ချင်း</h2>
+    <p class="mm small">Configuration တစ်ခု ရွေးပါ။ အဆင့်တိုင်း 🤔 ကို ကိုယ်တိုင် အရင်စဉ်းစားပြီးမှ အဖြေကြည့်ပါ။ Subshell တူတဲ့ electron (p², d²) ဆိုရင် microstate ဇယားနည်း၊ subshell မတူရင် (2p¹3p¹) ပေါင်းစပ်နည်း။</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+     <label class="f" style="flex:1;min-width:180px">Configuration ရွေးပါ<select id="aSel"></select></label>
+     <button class="btn alt small" id="aReset">↺ အစကပြန်</button><button class="btn alt small" id="aAll">⏩ အဆင့်အားလုံးပြ</button>
+    </div>
+    <div id="aSteps"></div>
    </div>
    <div class="card mm">
     <h3>🧩 Possible term အားလုံး ရှာနည်း</h3>
@@ -303,6 +317,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
     </ul>
    </div>
   </div>
+  </div>
   <div id="pracWrap">
   <div class="card">
     <h2>🪜 Step-by-step Practice</h2>
@@ -329,7 +344,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
   <div class="card" id="qCard"></div>
 </section>
 </main>
-<footer class="mm">P Chem Hub · Topics 17 Hydrogenic atoms · 18 Hydrogenic atomic orbitals · 21 Atomic spectroscopy · 23 Principles of MO theory · 24 Homonuclear diatomics · 25 Heteronuclear diatomics · 26 Polyatomic molecules (Hückel)<br>Made for self-study · ဂဏန်းတွေကို ကိုယ်တိုင် ပြန်စစ်ဖို့ မမေ့ပါနဲ့ 💜</footer>
+<footer class="mm">P Chem Hub · Topics 12 Vibrational motion · 13–14 Rotational motion · 15 Perturbation theory · 16 Transitions · 17 Hydrogenic atoms · 18 Hydrogenic atomic orbitals · 21 Atomic spectroscopy · 23 Principles of MO theory · 24 Homonuclear diatomics · 25 Heteronuclear diatomics · 26 Polyatomic molecules (Hückel)<br>Made for self-study · ဂဏန်းတွေကို ကိုယ်တိုင် ပြန်စစ်ဖို့ မမေ့ပါနဲ့ 💜</footer>
 
 <script>
 /* ===================== helpers ===================== */
@@ -481,8 +496,26 @@ function allTerms(l,ne){ const so=[]; for(let m=-l;m<=l;m++){ so.push([m,1]); so
 function tsym(L,S,J){ return '{}^{'+(2*S+1)+'}\\mathrm{'+LL[L]+'}'+(J===undefined?'':'_{'+fr(J)+'}'); }
 function binom(n,k){ let r=1; for(let i=1;i<=k;i++) r=r*(n-k+i)/i; return Math.round(r); }
 
+/* ===================== Topics 12–16 helpers ===================== */
+const HB=1.054571817e-34, CCM=2.99792458e10;
+function vecSVG(l){ const L=Math.sqrt(l*(l+1)), W=360, H=Math.max(240,60+L*70), sc=Math.min(110,(H-60)/(2*L)), ox=W/2-40, oy=H/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" style="max-width:100%;font-family:Nunito,sans-serif">`;
+  s+=`<line x1="${ox}" y1="${H-8}" x2="${ox}" y2="8" stroke="#3a2f4d" stroke-width="1.5"/><text x="${ox+6}" y="18" font-size="13" fill="#3a2f4d">z</text>`;
+  s+=`<circle cx="${ox}" cy="${oy}" r="${L*sc}" fill="none" stroke="#d8cdea" stroke-dasharray="4 4"/>`;
+  const cols=['#ff6f91','#ffb347','#3bbf8f','#5b8cff','#a77bff','#ff8fb7','#7fd8be'];
+  let i=0; for(let m=l;m>=-l-1e-9;m--){ const z=m*sc, x=Math.sqrt(Math.max(0,L*L-m*m))*sc, c=cols[i++%7], th=Math.acos(m/L)*180/Math.PI;
+    s+=`<line x1="${ox}" y1="${oy-z}" x2="${ox+x+40}" y2="${oy-z}" stroke="#eee" />`;
+    s+=`<line x1="${ox}" y1="${oy}" x2="${ox+x}" y2="${oy-z}" stroke="${c}" stroke-width="3"/><circle cx="${ox+x}" cy="${oy-z}" r="4" fill="${c}"/>`;
+    s+=`<text x="${ox+x+8}" y="${oy-z+4}" font-size="12" fill="${c}" font-weight="800">m=${m%1?(m*2)+'/2':m}: ${th.toFixed(1)}°</text>`; }
+  return s+`<text x="8" y="${H-8}" font-size="11" fill="#7a6c90">length = √(l(l+1)) ħ, height = mₗħ</text></svg>`; }
+
 /* ===================== TOPICS ===================== */
 const TOPICS={
+ 12:{name:'Vibrational motion',mm:'Harmonic oscillator — bond တုန်ခါမှု energy level၊ zero-point energy၊ wavefunction',key:L`$E_v=(v+\tfrac12)\hbar\omega,\ \omega=(k_f/m)^{1/2}$`,col:'#7fd8be'},
+ 13:{name:'Rotational motion in two dimensions',mm:'Particle on a ring — mₗ ကိန်းပြည့်၊ E ∝ mₗ²၊ l_z = mₗħ',key:L`$E=\dfrac{m_l^2\hbar^2}{2I},\ l_z=m_l\hbar$`,col:'#8cc8ff'},
+ 14:{name:'Rotational motion in three dimensions',mm:'⭐ Particle on a sphere / rigid rotor၊ 2l+1 degeneracy၊ vector model နဲ့ z-axis angle၊ spin',key:L`$E=\dfrac{l(l+1)\hbar^2}{2I},\ \cos\theta=\dfrac{m_l}{\sqrt{l(l+1)}}$`,col:'#ff8fb7'},
+ 15:{name:'Time-independent perturbation theory',mm:'Ĥ = Ĥ⁽⁰⁾ + Ĥ⁽¹⁾၊ first- / second-order energy correction',key:L`$E^{(2)}=\sum\dfrac{|H^{(1)}_{n0}|^2}{E_0-E_n}$`,col:'#ffd36e'},
+ 16:{name:'Transitions',mm:'Transition dipole moment၊ selection rules၊ absorption/emission၊ lifetime broadening',key:L`$\mu_{fi}=\int\psi_f^*\hat\mu\psi_i d\tau,\ \delta E\approx\hbar/\tau$`,col:'#ffb59e'},
  17:{name:'Hydrogenic atoms',mm:'H, He⁺, Li²⁺ လို အီလက်ထရွန် တစ်လုံးတည်းရှိတဲ့ atom ရဲ့ စွမ်းအင်အဆင့်၊ spectrum၊ ionization energy၊ quantum numbers',key:L`$E_n=-\dfrac{Z^2hc\tilde R_N}{n^2}$`,col:'#b79cf2'},
  18:{name:'Hydrogenic atomic orbitals',mm:'Orbital ပုံသဏ္ဌာန်၊ node အရေအတွက်၊ radial distribution function၊ အီလက်ထရွန် ဘယ်အကွာအဝေးမှာ အများဆုံးတွေ့နိုင်လဲ',key:L`$P(r)=r^2R(r)^2,\ \text{radial nodes}=n-l-1$`,col:'#7fd8be'},
  21:{name:'Atomic spectroscopy',mm:'Spectral series၊ selection rules၊ term symbols၊ spin–orbit coupling၊ Hund’s rules (+ Pauli principle)',key:L`$\tilde\nu=Z^2\tilde R\left(\frac1{n_1^2}-\frac1{n_2^2}\right),\ {}^{2S+1}\{L\}_J$`,col:'#ffb59e'},
@@ -494,6 +527,69 @@ const TOPICS={
 
 /* ===================== CALCULATORS ===================== */
 const CALCS=[
+{id:'ho',t:12,ic:'〰️',title:'Harmonic oscillator: ω, wavenumber, zero-point energy',mm:'Force constant k နဲ့ mass ကနေ vibration ω, ν̃, zero-point energy, Eᵥ',
+ tags:'harmonic oscillator vibration force constant zero point energy reduced mass wavenumber hcl',
+ when:'“HCl has k = 516 N m⁻¹. Calculate the vibrational wavenumber / zero-point energy” လိုမေးရင်။ Diatomic ဆိုရင် mass နှစ်ခုလုံး ထည့် (reduced mass တွက်ပေးမယ်)၊ particle တစ်ခုတည်းဆို m₂ = 0။',
+ f:L`$$E_v=\left(v+\tfrac12\right)\hbar\omega,\quad \omega=\left(\frac{k_f}{\mu}\right)^{1/2},\quad \mu=\frac{m_1m_2}{m_1+m_2},\quad \tilde\nu=\frac{\omega}{2\pi c},\quad E_0=\tfrac12\hbar\omega$$`,
+ inp:[['k','k_f / N m⁻¹',516],['m1','m₁ / u',1.008],['m2','m₂ / u (0 = single particle)',34.97],['v','v (level)',0]],
+ run(v){ const mu=(v.m2>0?v.m1*v.m2/(v.m1+v.m2):v.m1)*K.u, w=Math.sqrt(v.k/mu), nu=w/(2*Math.PI*CCM), E0=0.5*HB*w, Ev=(v.v+0.5)*HB*w;
+  return steps([L`$\mu=`+(v.m2>0?L`\dfrac{`+v.m1+'\\times'+v.m2+'}{'+v.m1+'+'+v.m2+'}=':'')+sf(mu/K.u,5)+L`\ \text{u}=`+sf(mu)+L`\ \text{kg}$`,
+   L`$\omega=\sqrt{k_f/\mu}=\sqrt{`+v.k+'/'+sf(mu)+'}='+sf(w)+L`\ \text{s}^{-1}$`,
+   L`$\tilde\nu=\dfrac{\omega}{2\pi c}=\dfrac{`+sf(w)+L`}{2\pi\times2.998\times10^{10}}=`+sf(nu,5)+L`\ \text{cm}^{-1}$ (= spacing ħω)`,
+   L`$E_0=\tfrac12\hbar\omega=`+sf(E0)+L`\ \text{J}=`+sf(E0*K.NA/1000)+L`\ \text{kJ mol}^{-1}$`,
+   L`$E_{`+v.v+L`}=(`+v.v+L`+\tfrac12)\hbar\omega=`+sf(Ev)+L`\ \text{J}$`],
+   L`$\tilde\nu=`+sf(nu,5)+L`\ \text{cm}^{-1},\ E_0=`+sf(E0)+L`\ \text{J}$`); }},
+{id:'ring',t:13,ic:'⭕',title:'Particle on a ring (e.g. benzene π electrons)',mm:'Ring ပေါ်လှည့်တဲ့ particle ရဲ့ E, I, transition λ',
+ tags:'particle on a ring rotation two dimensions moment of inertia benzene ml angular momentum',
+ when:'“Model benzene π electrons as particles on a ring of radius 140 pm. Wavelength of the HOMO→LUMO transition?” လိုမေးရင်။ Electron ဆို mass = 0 ထည့် (mₑ သုံးမယ်)။',
+ f:L`$$E_{m_l}=\frac{m_l^2\hbar^2}{2I},\quad I=mr^2,\quad m_l=0,\pm1,\pm2,\dots,\quad l_z=m_l\hbar,\quad \psi=\frac{e^{im_l\phi}}{(2\pi)^{1/2}}$$`,
+ inp:[['M','Mass / u (0 = electron)',0],['r','Radius r / pm',140],['a','Lower |mₗ|',1],['b','Upper |mₗ|',2]],
+ run(v){ const m=v.M>0?v.M*K.u:K.me, I=m*(v.r*1e-12)**2, E=x=>x*x*HB*HB/(2*I), dE=E(v.b)-E(v.a), lam=K.h*K.c/Math.abs(dE);
+  return steps([L`$I=mr^2=`+sf(m)+L`\times(`+v.r+L`\times10^{-12})^2=`+sf(I)+L`\ \text{kg m}^2$`,
+   L`$E_{`+v.a+L`}=\dfrac{`+v.a+L`^2\hbar^2}{2I}=`+sf(E(v.a))+L`\ \text{J},\quad E_{`+v.b+'}='+sf(E(v.b))+L`\ \text{J}$`,
+   L`$\Delta E=\dfrac{(`+v.b+'^2-'+v.a+L`^2)\hbar^2}{2I}=`+sf(dE)+L`\ \text{J}$`,
+   L`$\lambda=\dfrac{hc}{\Delta E}=`+sf(lam*1e9,4)+L`\ \text{nm}$`,
+   '<span class="mm">mₗ ≠ 0 level တွေက ±mₗ ကြောင့် doubly degenerate (၁ level = electron ၄ လုံး)။ Benzene π e⁻ 6 လုံး → mₗ = 0 (2), ±1 (4) → HOMO |mₗ| = 1, LUMO |mₗ| = 2</span>'],
+   L`$\lambda=`+sf(lam*1e9,4)+L`\ \text{nm}$`); }},
+{id:'angle',t:14,ic:'📐',title:'Angle of the angular momentum vector to the z-axis (vector model)',mm:'⭐ l (သို့ s) ပေးရင် mₗ တစ်ခုချင်းအတွက် vector နဲ့ z-axis ကြား angle',
+ tags:'angle angular momentum vector z axis vector model space quantization cone spin 54.7 ml l',
+ when:'⭐ ဆရာ သေချာမေးမယ့်ပုံစံ (2023 Q4): “Calculate the angles that the angular momentum vector of an l = 2 electron can make with the z-axis.” Spin ဆို l နေရာမှာ 0.5 ထည့်။',
+ f:L`$$|\boldsymbol l|=\{l(l+1)\}^{1/2}\hbar,\qquad l_z=m_l\hbar,\qquad \cos\theta=\frac{m_l}{\{l(l+1)\}^{1/2}}$$`,
+ inp:[['l','l (or s, j; 0.5 for spin)',2]],
+ run(v){ const l=v.l, Lm=Math.sqrt(l*(l+1)); if(l<=0) return '<div class="warn mm">l &gt; 0 ထည့်ပါ (l = 0 ဆို angular momentum 0)</div>'; const ms=[]; for(let m=l;m>=-l-1e-9;m--) ms.push(m);
+  return steps([L`$|\boldsymbol l|=\{`+fr(l)+'('+fr(l+1)+L`)\}^{1/2}\hbar=\sqrt{`+sf(l*(l+1),4)+L`}\,\hbar=`+sf(Lm,4)+L`\,\hbar$`,
+   L`$m_l=`+ms.map(fr).join(',\\ ')+L`\ (2l+1=`+ms.length+L`\text{ orientations})$`,
+   '$$\\begin{aligned}'+ms.map(m=>L`m_l=`+fr(m)+L`:&\quad\cos\theta=\frac{`+fr(m)+'}{'+sf(Lm,4)+'}='+sf(m/Lm,4)+L`&&\Rightarrow\ \theta=`+(Math.acos(m/Lm)*180/Math.PI).toFixed(1)+L`^\circ`).join(L`\\`)+'\\end{aligned}$$'],
+   L`$\theta=`+ms.map(m=>(Math.acos(m/Lm)*180/Math.PI).toFixed(1)+L`^\circ`).join(',\\ ')+'$')+'<div class="svgbox" style="text-align:center">'+vecSVG(l)+'</div><div class="small mm">💡 θ က ဘယ်တော့မှ 0° မဖြစ်ဘူး (mₗ ≤ l &lt; √(l(l+1)))။ ဒါကြောင့် vector ကို z-axis အတိအကျ ညွှန်လို့ မရ (uncertainty)။</div>'; }},
+{id:'rotor',t:14,ic:'🌀',title:'Rigid rotor / particle on a sphere: E, degeneracy, B, transitions',mm:'Diatomic လှည့်ခြင်း: I, E_l, 2l+1, rotational constant, l → l+1 line',
+ tags:'rigid rotor particle on a sphere rotational constant moment of inertia degeneracy rotation three dimensions microwave',
+ when:'“Calculate the energies of the first rotational levels of ¹H³⁵Cl (R = 127.5 pm)” / “Degeneracy of l = 3” / “Wavenumber of l = 0 → 1” လိုမေးရင်။',
+ f:L`$$E_l=\frac{l(l+1)\hbar^2}{2I},\quad g_l=2l+1,\quad I=\mu R^2,\quad \tilde B=\frac{\hbar}{4\pi cI},\quad \tilde\nu(l\to l+1)=2\tilde B(l+1)$$`,
+ inp:[['m1','m₁ / u',1.008],['m2','m₂ / u',34.97],['R','Bond length R / pm',127.5],['l','l',1]],
+ run(v){ const mu=v.m1*v.m2/(v.m1+v.m2)*K.u, I=mu*(v.R*1e-12)**2, El=v.l*(v.l+1)*HB*HB/(2*I), B=HB/(4*Math.PI*CCM*I);
+  return steps([L`$\mu=`+sf(mu/K.u,5)+L`\ \text{u}=`+sf(mu)+L`\ \text{kg},\quad I=\mu R^2=`+sf(I)+L`\ \text{kg m}^2$`,
+   L`$E_{`+v.l+'}=\\dfrac{'+v.l+'('+(v.l+1)+L`)\hbar^2}{2I}=`+sf(El)+L`\ \text{J}=`+sf(El/K.hc_cm,5)+L`\ \text{cm}^{-1}$`,
+   L`$g_{`+v.l+'}=2l+1='+(2*v.l+1)+'$',
+   L`$\tilde B=\dfrac{\hbar}{4\pi cI}=`+sf(B,5)+L`\ \text{cm}^{-1}$`,
+   L`$\tilde\nu(`+v.l+L`\to`+(v.l+1)+L`)=2\tilde B(l+1)=`+sf(2*B*(v.l+1),5)+L`\ \text{cm}^{-1}$`],
+   L`$E_{`+v.l+'}='+sf(El)+L`\ \text{J},\ \tilde B=`+sf(B,5)+L`\ \text{cm}^{-1}$`); }},
+{id:'pt',t:15,ic:'🪛',title:'Perturbation theory: first- and second-order energy',mm:'E⁽⁰⁾, E⁽¹⁾ နဲ့ matrix element တွေကနေ second-order correction',
+ tags:'perturbation theory first order second order correction matrix element mixing',
+ when:'“Estimate the second-order correction to the ground-state energy given H⁽¹⁾ₙ₀ and Eₙ” လိုမေးရင်။ List တွေကို comma ခံပြီး ထည့်ပါ။',
+ f:L`$$E=E_0^{(0)}+E_0^{(1)}+E_0^{(2)},\quad E_0^{(1)}=\int\psi_0^{(0)*}\hat H^{(1)}\psi_0^{(0)}d\tau,\quad E_0^{(2)}=\sum_{n\ne0}\frac{|H^{(1)}_{n0}|^2}{E_0^{(0)}-E_n^{(0)}}$$`,
+ inp:[['E0','E₀⁽⁰⁾',0],['E1','E₀⁽¹⁾ (first-order, if known)',0],['En','Eₙ⁽⁰⁾ list (comma)','10, 20','text'],['Hn','|H⁽¹⁾ₙ₀| list (comma)','1, 0.5','text']],
+ run(v){ const En=String(v.En).split(',').map(parseFloat), Hn=String(v.Hn).split(',').map(parseFloat); if(En.length!==Hn.length||En.some(isNaN)||Hn.some(isNaN)) return '<div class="warn mm">List နှစ်ခု အရေအတွက် တူရမယ်</div>';
+  const terms=En.map((e,i)=>Hn[i]*Hn[i]/(v.E0-e)), E2=terms.reduce((a,b)=>a+b,0);
+  return steps([L`$E^{(2)}=`+En.map((e,i)=>L`\dfrac{`+Hn[i]+'^2}{'+v.E0+'-'+e+'}').join('+')+'='+terms.map(t=>sf(t,4)).join('+')+'='+sf(E2,4)+'$',
+   L`$E\approx`+v.E0+'+'+v.E1+'+('+sf(E2,4)+')='+sf(v.E0+v.E1+E2,5)+'$',
+   '<span class="mm">Ground state အတွက် E₀ − Eₙ &lt; 0 အမြဲ → E⁽²⁾ အမြဲ အနုတ် (energy ကို လျော့စေ)။ Eₙ နီးလေ၊ H⁽¹⁾ₙ₀ ကြီးလေ ပိုသက်ရောက်။</span>'],L`$E^{(2)}=`+sf(E2,4)+'$'); }},
+{id:'width',t:16,ic:'⏱️',title:'Lifetime broadening (transition linewidth)',mm:'State lifetime τ ကနေ line width δE, δν̃',
+ tags:'lifetime broadening linewidth uncertainty transition excited state tau collision',
+ when:'“An excited state has a lifetime of 10 ps. Estimate the width of the spectral line” လိုမေးရင်။',
+ f:L`$$\delta E\approx\frac{\hbar}{\tau},\qquad \delta\tilde\nu\approx\frac{1}{2\pi c\tau}=\frac{5.3\ \text{cm}^{-1}}{\tau/\text{ps}}$$`,
+ inp:[['tau','Lifetime τ / ps',10]],
+ run(v){ const t=v.tau*1e-12, dE=HB/t, dn=1/(2*Math.PI*CCM*t);
+  return steps([L`$\delta E=\hbar/\tau=\dfrac{1.0546\times10^{-34}}{`+sf(t)+'}='+sf(dE)+L`\ \text{J}$`,L`$\delta\tilde\nu=\dfrac1{2\pi c\tau}=\dfrac{5.31}{`+v.tau+'}='+sf(dn,4)+L`\ \text{cm}^{-1}$`,'<span class="mm">Lifetime တိုလေ line ကျယ်လေ။</span>'],L`$\delta\tilde\nu\approx`+sf(dn,3)+L`\ \text{cm}^{-1}$`); }},
 {id:'energy',t:17,ic:'⚡',title:'Energy level Eₙ of a hydrogenic atom',mm:'Z နဲ့ n ပေးပြီး စွမ်းအင်အဆင့် Eₙ ကို J, eV, cm⁻¹ နဲ့ ရှာ',
  tags:'energy level En hydrogenic He+ Li2+ reduced mass rydberg',
  when:'“Calculate the energy of the n = … level of He⁺” လိုမေးရင်။ Nucleus mass ထည့်ရင် reduced mass ပါ တွက်ပေးမယ် (0 ထည့်ရင် R̃∞ သုံး)။',
@@ -732,6 +828,7 @@ function steps(arr,ans){ return '<ol class="steps">'+arr.map(s=>'<li>'+s+'</li>'
 
 /* formula map for home */
 const MAP=[
+ ['l (or s)','⭐ Angles of vector to z-axis','angle'],['k_f, masses','ω, ν̃, zero-point energy','ho'],['Ring radius, mₗ','E, λ (particle on a ring)','ring'],['Masses, R, l','I, E_l, B̃, ν̃ (rigid rotor)','rotor'],['E⁽⁰⁾, H⁽¹⁾ₙ₀','Perturbation corrections','pt'],['Lifetime τ','Linewidth','width'],
  ['Z, n₁, n₂','λ, ν̃, ν of a line','line'],['Z, n','Eₙ','energy'],['Z (ground state)','Ionization energy','ion'],['Series limit λ','Ionization energy','limit'],
  ['Isotope mass','μ, R̃_N','mu'],['n, l','# nodes, mₗ, |l|','orb'],['Z, n, l','⟨r⟩, r*, node positions','radius'],['r, δV','Probability (1s)','prob'],
  ['Configuration (p², d³ …)','Ground term symbol, all terms','config'],['L, S (, Ã)','J levels, term symbol, splitting','term'],['Two orbitals','Allowed / forbidden?','sel'],['α, β, S','N±, E±','lcao'],['Molecule','Configuration, bond order, magnetism','mo'],
@@ -740,6 +837,38 @@ const MAP=[
 
 /* ===================== FLASHCARDS ===================== */
 const CARDS=[
+{t:12,term:'Harmonic oscillator energy levels',en:'A particle bound by a restoring force F = −k_f x has evenly spaced energy levels.',mm:'Spring လို ဆွဲအားနဲ့ တုန်ခါတဲ့ particle (bond vibration) ရဲ့ energy level တွေက အကွာ ညီညီ (ħω) ဖြစ်တယ်။',
+ f:L`E_v=\left(v+\tfrac12\right)\hbar\omega,\quad\omega=\left(\frac{k_f}{m}\right)^{1/2},\quad v=0,1,2,\dots`,sym:L`$v$ = vibrational quantum number; $\hbar$ = h/2π; $\omega$ = angular frequency; $k_f$ = force constant; $m$ = mass (μ for a diatomic)`,ex:'HCl: k_f = 516 N m⁻¹ → ν̃ ≈ 3000 cm⁻¹; levels separated by ħω'},
+{t:12,term:'Zero-point energy',en:'The lowest possible energy of an oscillator, which is not zero.',mm:'Oscillator ရဲ့ အနိမ့်ဆုံး energy က 0 မဟုတ်ဘဲ ½ħω — uncertainty principle ကြောင့် လုံးဝ ငြိမ်မနေနိုင်။',
+ f:L`E_0=\tfrac12\hbar\omega`,sym:L`$\hbar$ = h/2π; $\omega=(k_f/m)^{1/2}$`,ex:'HCl: E₀ ≈ 3.0×10⁻²⁰ J'},
+{t:12,term:'Harmonic oscillator wavefunctions',en:'Products of a Hermite polynomial and a Gaussian function.',mm:'Hermite polynomial × Gaussian (bell curve)။ v level မှာ node v ခု ရှိပြီး classically forbidden region ထဲ နည်းနည်း ထိုးဝင် (tunnelling)။',
+ f:L`\psi_v=N_vH_v(y)e^{-y^2/2},\quad y=\frac{x}{\alpha},\quad\alpha=\left(\frac{\hbar^2}{mk_f}\right)^{1/4}`,sym:L`$N_v$ = normalization constant; $H_v$ = Hermite polynomial; $x$ = displacement`,ex:'ψ₀ ∝ e^(−y²/2): no node; ψ₁ ∝ 2y e^(−y²/2): one node'},
+{t:13,term:'Particle on a ring',en:'A particle moving on a circle of constant radius; its energy and angular momentum are quantized by the cyclic boundary condition.',mm:'Radius မပြောင်းတဲ့ စက်ဝိုင်းပေါ် လှည့်တဲ့ particle။ ψ(φ + 2π) = ψ(φ) (cyclic boundary condition) ကြောင့် mₗ က integer ပဲ ဖြစ်ရ။',
+ f:L`\psi_{m_l}=\frac{e^{im_l\phi}}{(2\pi)^{1/2}},\quad E_{m_l}=\frac{m_l^2\hbar^2}{2I},\quad I=mr^2,\quad m_l=0,\pm1,\pm2,\dots`,sym:L`$m_l$ = quantum number; $I$ = moment of inertia; $m$ = mass; $r$ = radius; $\phi$ = angle`,ex:'Benzene π electrons (r = 140 pm): HOMO→LUMO ≈ 210 nm'},
+{t:13,term:'Quantization of angular momentum (z-component)',en:'The angular momentum about the axis can take only integer multiples of ħ.',mm:'Axis ပတ်လည် angular momentum က ħ ရဲ့ integer ဆတိုးတွေပဲ ရ။ +mₗ နဲ့ −mₗ (လှည့်ပုံ ဆန့်ကျင်ဘက်) energy တူ → doubly degenerate။',
+ f:L`l_z=m_l\hbar,\qquad \hat l_z=\frac{\hbar}{i}\frac{d}{d\phi}`,sym:L`$l_z$ = z-component of angular momentum; $m_l$ = 0, ±1, ±2 …`,ex:'mₗ = +1 (clockwise) and −1 (anticlockwise) have the same energy'},
+{t:14,term:'Particle on a sphere / rigid rotor',en:'A particle (or rigid molecule) rotating in three dimensions at fixed distance.',mm:'အကွာအဝေး မပြောင်းဘဲ ၃ ဘက်မြင် လှည့်တဲ့ particle သို့ diatomic molecule။ Level တစ်ခုမှာ state 2l+1 ခု degenerate။',
+ f:L`E_l=\frac{l(l+1)\hbar^2}{2I},\quad l=0,1,2,\dots;\quad m_l=l,\dots,-l;\quad g_l=2l+1`,sym:L`$l$ = angular momentum quantum number; $I$ = moment of inertia; $m_l$ = magnetic quantum number`,ex:'l = 2 → 5 states; E₂ = 6ħ²/2I'},
+{t:14,star:1,term:'Space quantization',en:'The orientation of a rotating body (its angular momentum vector) relative to an axis is restricted to 2l + 1 discrete values.',mm:'Angular momentum vector ရဲ့ z-axis နဲ့ ထားတဲ့ ဦးတည်ချက်က ကြိုက်သလို မရဘဲ 2l+1 မျိုးပဲ ရ။',
+ f:L`l_z=m_l\hbar,\quad m_l=l,l-1,\dots,-l`,sym:L`$l_z$ = z-component; $m_l$ = magnetic quantum number; $\hbar$ = h/2π`,ex:'l = 1 → mₗ = +1, 0, −1 (3 orientations)'},
+{t:14,star:1,term:'Vector model of angular momentum',en:'The angular momentum is drawn as a vector of length {l(l+1)}^½ ħ lying on a cone with z-component mₗħ; x and y components are undetermined.',mm:'⭐ Angular momentum ကို အလျား √(l(l+1)) ħ ရှိတဲ့ vector အဖြစ်ဆွဲ၊ z component = mₗħ၊ x, y က မသိနိုင် (cone ပေါ်တစ်နေရာ)။ z-axis နဲ့ angle = cos⁻¹(mₗ/√(l(l+1)))',
+ f:L`\cos\theta=\frac{m_l}{\{l(l+1)\}^{1/2}}`,sym:L`$\theta$ = angle between the vector and the z-axis; $m_l$ = magnetic quantum number; $l$ = angular momentum quantum number`,ex:'l = 1: 45°, 90°, 135°; l = 2: 35.3°, 65.9°, 90°, 114.1°, 144.7°'},
+{t:14,term:'Electron spin',en:'An intrinsic angular momentum of the electron with s = ½ and mₛ = ±½.',mm:'Electron ရဲ့ ကိုယ်ပိုင် angular momentum (s = ½)။ mₛ = +½ (α, ↑), −½ (β, ↓)။',
+ f:L`|\boldsymbol s|=\{s(s+1)\}^{1/2}\hbar=\tfrac{\sqrt3}{2}\hbar,\quad s_z=m_s\hbar,\quad m_s=\pm\tfrac12`,sym:L`$s$ = spin quantum number (½); $m_s$ = spin magnetic quantum number`,ex:'Angle of spin vector to z: cos θ = (½)/(√3/2) → θ = 54.7°'},
+{t:15,term:'Perturbation theory',en:'An approximation method in which the hamiltonian is split into a solvable part and a small perturbation.',mm:'ဖြေရှင်းလို့ရတဲ့ အပိုင်း Ĥ⁽⁰⁾ နဲ့ သေးသေးလေး ပြောင်းလဲမှု Ĥ⁽¹⁾ ခွဲပြီး energy ကို အဆင့်လိုက် ပြင်တွက်တဲ့ နည်း။',
+ f:L`\hat H=\hat H^{(0)}+\hat H^{(1)},\quad E=E^{(0)}+E^{(1)}+E^{(2)}+\dots`,sym:L`$\hat H^{(0)}$ = model hamiltonian; $\hat H^{(1)}$ = perturbation; $E^{(n)}$ = nth-order correction`,ex:'Particle in a box with a slightly sloping floor'},
+{t:15,term:'First-order energy correction',en:'The average value of the perturbation in the unperturbed state.',mm:'မပြောင်းခင် wavefunction နဲ့ Ĥ⁽¹⁾ ရဲ့ ပျမ်းမျှ တန်ဖိုး။',
+ f:L`E_0^{(1)}=\int\psi_0^{(0)*}\hat H^{(1)}\psi_0^{(0)}\,d\tau`,sym:L`$\psi_0^{(0)}$ = unperturbed ground-state wavefunction; $\hat H^{(1)}$ = perturbation`,ex:'Constant perturbation V everywhere → E⁽¹⁾ = V'},
+{t:15,term:'Second-order energy correction',en:'The correction that arises from the mixing of other states into the ground state by the perturbation.',mm:'Perturbation ကြောင့် အခြား state တွေ ground state ထဲ ရောပါလာ (mixing) လို့ ရတဲ့ ပြင်ဆင်ချက်။ Ground state အတွက် အမြဲ အနုတ်။',
+ f:L`E_0^{(2)}=\sum_{n\neq0}\frac{|H^{(1)}_{n0}|^2}{E_0^{(0)}-E_n^{(0)}},\quad H^{(1)}_{n0}=\int\psi_n^{(0)*}\hat H^{(1)}\psi_0^{(0)}d\tau`,sym:L`$H^{(1)}_{n0}$ = matrix element; $E_n^{(0)}$ = unperturbed energies`,ex:'Ground state always lowered (denominators negative)'},
+{t:16,term:'Transition dipole moment',en:'The integral that determines the intensity of a transition between two states.',mm:'State နှစ်ခုကြား transition ရဲ့ ပြင်းအား (intensity) ကို ဆုံးဖြတ်တဲ့ integral။ 0 ဖြစ်ရင် forbidden။',
+ f:L`\boldsymbol\mu_{fi}=\int\psi_f^*\hat{\boldsymbol\mu}\psi_i\,d\tau,\qquad\text{intensity}\propto|\boldsymbol\mu_{fi}|^2`,sym:L`$\psi_i$, $\psi_f$ = initial and final states; $\hat{\boldsymbol\mu}$ = electric dipole moment operator`,ex:'H 1s → 2p: μ ≠ 0 (allowed); 1s → 2s: μ = 0 (forbidden)'},
+{t:16,term:'Gross and specific selection rules',en:'Gross: the general condition for a transition (e.g. an oscillating dipole). Specific: the allowed changes in quantum numbers.',mm:'Gross rule = molecule မှာ ဘာရှိရမလဲ (ဥပမာ dipole ပြောင်းရမယ်)။ Specific rule = quantum number ဘယ်လို ပြောင်းရမလဲ (Δl = ±1, Δv = ±1)။',
+ f:L`\text{allowed only if }\boldsymbol\mu_{fi}\neq0`,sym:L`$\boldsymbol\mu_{fi}$ = transition dipole moment`,ex:'IR: dipole must change during vibration (CO₂ asymmetric stretch yes, N₂ no); Δv = ±1'},
+{t:16,term:'Lifetime broadening',en:'Spectral lines have a width because excited states have finite lifetimes.',mm:'Excited state က ခဏပဲ နေနိုင်လို့ (τ) energy မသေချာမှု δE ရှိ → spectral line ကျယ်။ τ တိုလေ ကျယ်လေ။',
+ f:L`\delta E\approx\frac{\hbar}{\tau},\qquad\delta\tilde\nu\approx\frac{5.3\ \text{cm}^{-1}}{\tau/\text{ps}}`,sym:L`$\tau$ = lifetime of the state; $\delta E$, $\delta\tilde\nu$ = linewidth`,ex:'τ = 10 ps → δν̃ ≈ 0.53 cm⁻¹'},
+{t:16,term:'Absorption, stimulated & spontaneous emission',en:'Radiation induces absorption and stimulated emission at the same rate per molecule; spontaneous emission occurs without radiation.',mm:'Absorption နဲ့ stimulated emission ကို radiation က ဖြစ်စေ (Einstein B တူ)၊ spontaneous emission က radiation မလိုဘဲ ဖြစ် (A)၊ frequency မြင့်လေ A များလေ။',
+ f:L`w_{\rm abs}=B\rho,\quad w_{\rm stim}=B\rho,\quad A=\frac{8\pi h\nu^3}{c^3}B`,sym:L`$B$ = Einstein coefficient of stimulated absorption/emission; $A$ = spontaneous emission coefficient; $\rho$ = energy density of radiation; $\nu$ = frequency`,ex:'Spontaneous emission is important in UV/visible, negligible in microwave'},
 {t:17,term:'Hydrogenic atom',en:'A one-electron atom or ion of atomic number Z (H, He⁺, Li²⁺, …).',mm:'အီလက်ထရွန် တစ်လုံးတည်းပဲ ရှိတဲ့ atom သို့မဟုတ် ion။ Schrödinger equation ကို အတိအကျ ဖြေရှင်းလို့ရတယ်။',
  f:L`E_n=-\frac{Z^2hc\tilde R_N}{n^2},\quad n=1,2,\dots`,sym:L`$Z$ = atomic number; $n$ = principal quantum number; $\tilde R_N$ = Rydberg constant of the atom; $h$ = Planck constant; $c$ = speed of light`,ex:'He⁺ (Z = 2), n = 1: E₁ = −4 × 13.6 eV = −54.4 eV'},
 {t:17,term:'Principal quantum number n',en:'The quantum number that fixes the energy of a hydrogenic atom (and the shell); n = 1, 2, 3, …',mm:'စွမ်းအင်နဲ့ shell ကို ဆုံးဖြတ်တဲ့ quantum number။ n တူရင် l မတူလည်း စွမ်းအင်တူ (degenerate) — degeneracy n²။',
@@ -840,6 +969,15 @@ function numOpts(correct,wrongs,fmt){
   const sh=shuffle(o); return {opts:sh, ans:sh.indexOf(fmt(correct))};
 }
 const QGEN=[
+{t:14,f(){ const l=pick([1,2,3,0.5]); const Lm=Math.sqrt(l*(l+1)); const ms=[]; for(let m=l;m>=-l-1e-9;m--) ms.push(m); const m=pick(ms.filter(x=>x>0)); const th=Math.acos(m/Lm)*180/Math.PI;
+  const o=numOpts(th,[Math.acos(Math.min(1,m/l))*180/Math.PI+0.01,Math.asin(m/Lm)*180/Math.PI,Math.acos(m/(l*(l+1)))*180/Math.PI],x=>'$'+x.toFixed(1)+L`^\circ$`);
+  return {q:`⭐ What angle does the angular momentum vector make with the z-axis for ${l===0.5?'s = ½, mₛ = +½':`l = ${l}, mₗ = ${m}`}?`,...o,sol:steps([L`$\cos\theta=\dfrac{`+fr(m)+L`}{\sqrt{`+sf(l*(l+1),4)+'}}='+sf(m/Lm,4)+L`\Rightarrow\theta=`+th.toFixed(1)+L`^\circ$`])};}},
+{t:12,f(){ const nu=rnd(500,4000); const E0=0.5*nu; const o=numOpts(E0,[nu,1.5*nu,2*nu],x=>'$'+sf(x,4)+L`\ \text{cm}^{-1}$`);
+  return {q:`A harmonic oscillator has vibrational wavenumber ${nu} cm⁻¹. What is its zero-point energy (as a wavenumber)?`,...o,sol:steps([L`$E_0=\tfrac12\hbar\omega\Rightarrow E_0/hc=\tfrac12\tilde\nu=`+E0+L`\ \text{cm}^{-1}$`])};}},
+{t:14,f(){ const l=rnd(1,6); const o=numOpts(2*l+1,[l,2*l,l*(l+1)],x=>String(x)); return {q:`What is the degeneracy of the rotational level l = ${l} of a rigid rotor (particle on a sphere)?`,...o,sol:steps([L`$g_l=2l+1=`+(2*l+1)+'$'])};}},
+{t:13,f(){ const opts=shuffle(['0, ±1, ±2, … (integers)','0, ½, 1, … (half-integers allowed)','1, 2, 3, … only','Any real number']); return {q:'For a particle on a ring, which values can mₗ take, and why?',opts,ans:opts.indexOf('0, ±1, ±2, … (integers)'),sol:'<p class="mm">Cyclic boundary condition ψ(φ+2π) = ψ(φ) → e^{2πimₗ} = 1 → mₗ integer။ ±mₗ က degenerate။</p>'};}},
+{t:15,f(){ const opts=shuffle(['Always lowers it (negative)','Always raises it','Can be either sign','Is always zero']); return {q:'The second-order perturbation correction to the ground-state energy…',opts,ans:opts.indexOf('Always lowers it (negative)'),sol:'<p class="mm">E⁽²⁾ = Σ|Hₙ₀|²/(E₀ − Eₙ) — numerator အပေါင်း၊ ground state အတွက် denominator အနုတ် → အမြဲ အနုတ်။</p>'};}},
+{t:16,f(){ const tau=pick([0.5,1,2,5,10,20]); const dn=5.309/tau; const o=numOpts(dn,[dn*2*Math.PI,1/tau,dn/10],x=>'$'+sf(x,3)+L`\ \text{cm}^{-1}$`); return {q:`An excited state has a lifetime of ${tau} ps. Estimate the linewidth δν̃.`,...o,sol:steps([L`$\delta\tilde\nu\approx\dfrac{5.3\ \text{cm}^{-1}}{\tau/\text{ps}}=`+sf(dn,3)+L`\ \text{cm}^{-1}$`])};}},
 {t:17,f(){ const Z=Math.random()<.7?1:pick([2,3]); const n1=pick([1,2,2,3]); const n2=n1+rnd(1,3); const R=Z===1?K.RH:K.Rinf;
   const nu=Z*Z*R*(1/(n1*n1)-1/(n2*n2)), lam=1e7/nu; const atom=Z===1?'H':Z===2?'He⁺':'Li²⁺';
   const o=numOpts(lam,[1e7/(R*(1/(n1*n1)-1/(n2*n2))), 1e7/(Z*Z*R*(1/n1-1/n2)), lam*10, 1e7/(Z*R*(1/(n1*n1)-1/(n2*n2)))],x=>'$'+sf(x,4)+L`\ \text{nm}$`);
@@ -908,7 +1046,7 @@ function goTab(t){ $$('#nav button').find(b=>b.dataset.t===t).click(); }
 /* ===================== HOME ===================== */
 function buildHome(){
   $('#topicMap').innerHTML=Object.entries(TOPICS).map(([n,t])=>`<div class="topic" style="border-color:${t.col}"><span class="num">T${n}</span><b>${t.name}</b><div class="mm small" style="color:#3a2f4d">${t.mm}</div><div style="margin-top:4px;overflow-x:auto">${t.key}</div>
-   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small alt" onclick="openTopic(${n})">🧮 Calculators</button><button class="btn small alt" onclick="cardTopic(${n})">🃏 Cards</button><button class="btn small alt" onclick="quizTopic(${n})">🎯 Quiz</button>${n==21?'<button class="btn small" onclick="openLearn()">📘 Term symbol သင်ခန်းစာ</button>':''}</div></div>`).join('');
+   <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small alt" onclick="openTopic(${n})">🧮 Calculators</button><button class="btn small alt" onclick="cardTopic(${n})">🃏 Cards</button><button class="btn small alt" onclick="quizTopic(${n})">🎯 Quiz</button>${n==21?'<button class="btn small" onclick="openLearn()">📘 Term symbol သင်ခန်းစာ</button><button class="btn small" onclick="openAllTerms()">🧩 All possible terms</button>':''}${n==14?'<button class="btn small" onclick="openCalc(\'angle\')">⭐ Angle to z-axis</button>':''}</div></div>`).join('');
   $('#mapTable').innerHTML='<tr><th>Given (ပေးထားတာ)</th><th>Find (ရှာရမှာ)</th><th>Formula</th><th></th></tr>'+MAP.map(m=>{const c=CALCS.find(c=>c.id===m[2]); return `<tr><td>${m[0]}</td><td>${m[1]}</td><td style="min-width:220px">${c.f.replace(/\$\$/g,'$')}</td><td><button class="btn small" onclick="openCalc('${m[2]}')">Open</button></td></tr>`}).join('');
   math($('#home'));
 }
@@ -923,14 +1061,14 @@ function buildFinder(){
   $('#calcList').innerHTML=CALCS.map((c,i)=>`<div class="calc" id="calc-${c.id}" data-t="${c.t}">
    <div class="hd" onclick="this.parentNode.classList.toggle('open')"><div class="ic ${colors[i%6]}">${c.ic}</div><div class="tt"><b>${c.title}</b><span class="mm">${c.mm}</span></div><span class="tbadge">T${c.t}</span></div>
    <div class="bd"><div class="when mm">🧐 <b>ဘယ်အချိန်သုံးမလဲ:</b> ${c.when}</div><div class="formula">${c.f}</div>
-   <div class="inrow">${c.inp.map(p=>Array.isArray(p[3])?`<label class="f">${p[1]}<select data-k="${p[0]}">${p[3].map(o=>`<option value="${o[0]}" ${o[0]===p[2]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`:p[3]==='species'?`<label class="f">${p[1]}<select data-k="${p[0]}">${SPECIES.map((s,j)=>`<option value="${j}" ${j===p[2]?'selected':''}>${s[0]}</option>`).join('')}</select></label>`:`<label class="f">${p[1]}<input type="number" step="any" data-k="${p[0]}" value="${p[2]}"></label>`).join('')}</div>
+   <div class="inrow">${c.inp.map(p=>Array.isArray(p[3])?`<label class="f">${p[1]}<select data-k="${p[0]}">${p[3].map(o=>`<option value="${o[0]}" ${o[0]===p[2]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`:p[3]==='text'?`<label class="f">${p[1]}<input type="text" data-k="${p[0]}" data-txt="1" value="${p[2]}"></label>`:p[3]==='species'?`<label class="f">${p[1]}<select data-k="${p[0]}">${SPECIES.map((s,j)=>`<option value="${j}" ${j===p[2]?'selected':''}>${s[0]}</option>`).join('')}</select></label>`:`<label class="f">${p[1]}<input type="number" step="any" data-k="${p[0]}" value="${p[2]}"></label>`).join('')}</div>
    <button class="btn mint" onclick="runCalc('${c.id}')">Calculate ✨</button><div class="out"></div></div></div>`).join('');
   math($('#calcList'));
 }
 function filterCalcs(){ const q=$('#calcSearch').value.toLowerCase().trim();
   CALCS.forEach(c=>{ const hit=(!calcTopic||c.t===calcTopic)&&(!q||(c.title+' '+c.tags+' '+c.mm).toLowerCase().includes(q)); $('#calc-'+c.id).style.display=hit?'':'none'; if(q&&hit)$('#calc-'+c.id).classList.add('open'); }); }
 function runCalc(id){ const c=CALCS.find(x=>x.id===id), box=$('#calc-'+id); const v={};
-  box.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=parseFloat(el.value)||0);
+  box.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.dataset.txt?el.value:(parseFloat(el.value)||0));
   let html; try{ html=c.run(v);}catch(e){ html='<div class="warn">Error: '+e.message+'</div>'; }
   const out=box.querySelector('.out'); out.innerHTML=html; math(out); }
 function openCalc(id){ goTab('finder'); setTimeout(()=>{ const el=$('#calc-'+id); el.style.display=''; el.classList.add('open'); el.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
@@ -1065,6 +1203,58 @@ function peel(l,ne){ const cnt=microCounts(l,ne), seq=[];
 function termDistractors(c,n){ const o=[]; const pool=[]; for(let L=0;L<=4;L++) for(const S of [0,0.5,1,1.5]) pool.push(tsym(L,S)); return shuffle(pool.filter(x=>x!==c)).slice(0,n).map(x=>'$'+x+'$'); }
 function listTeX(ts){ return '$'+ts.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$'; }
 
+/* ===================== ALL-TERMS WALKTHROUGH ===================== */
+const AEX=[['p² (C, Si)',1,2],['p³ (N, P)',1,3],['p⁴ (O, S)',1,4],['d² (Ti)',2,2],['2p¹ 3p¹ (excited)',[1,1]],['2s¹ 2p¹ (excited)',[0,1]],['3p¹ 3d¹ (excited)',[1,2]]];
+let ax=0, astep=0, ashow=false;
+const mlTxt=(m,s)=>(m<0?'−'+(-m):m)+(s>0?'⁺':'⁻');
+function quadList(l,ne){ const so=[]; for(let m=l;m>=-l;m--){ so.push([m,1]); so.push([m,-1]); } const rows={};
+  (function rec(st,k,pick){ if(k===ne){ const ML=pick.reduce((a,p)=>a+p[0],0), MS2=pick.reduce((a,p)=>a+p[1],0); if(ML>=0&&MS2>=0){ const key=ML+','+MS2; (rows[key]=rows[key]||[]).push('('+pick.map(p=>mlTxt(p[0],p[1])).join(',')+')'); } return; }
+    for(let i=st;i<so.length;i++) rec(i+1,k+1,pick.concat([so[i]])); })(0,0,[]);
+  const keys=Object.keys(rows).sort((a,b)=>{const [a1,a2]=a.split(',').map(Number),[b1,b2]=b.split(',').map(Number); return b1-a1||b2-a2;});
+  return '<div style="overflow-x:auto"><table class="mstab qlist"><tr><th>M<sub>L</sub></th><th>M<sub>S</sub></th><th>Microstates (mₗ ပေါ်က ⁺ = ↑, ⁻ = ↓)</th><th>#</th></tr>'+keys.map(k=>{const [a,b]=k.split(',').map(Number); return `<tr><td>${a}</td><td>${b%2?b+'/2':b/2}</td><td style="text-align:left">${rows[k].join(' ')}</td><td>${rows[k].length}</td></tr>`;}).join('')+'</table></div>'; }
+function allWalkSteps(){
+  const [lab,l,ne]=AEX[ax];
+  if(Array.isArray(l)){ const [l1,l2]=l; const Ls=[]; for(let L=l1+l2;L>=Math.abs(l1-l2);L--) Ls.push(L); const ts=[]; [1,0].forEach(S=>Ls.forEach(L=>ts.push({L,S})));
+    const lev=ts.map(t=>{const J=[]; for(let j=t.L+t.S;j>=Math.abs(t.L-t.S);j--) J.push(tsym(t.L,t.S,j)); return J.join(',\\ ');}).join(L`;\ \ `);
+    return [
+     {t:'Electron နှစ်လုံး subshell တူလား မတူလား?',think:`${lab} — electron နှစ်လုံးက n သို့ l မတူဘူး။ Pauli ကြောင့် ဖယ်ရမယ့် term ရှိမလား?`,ans:'Subshell မတူရင် quantum number ၄ ခုလုံး တူဖို့ မဖြစ်နိုင် → Pauli ကန့်သတ်ချက် <b>မရှိ</b> → microstate ဇယား <b>မလို</b>။ L နဲ့ S ပေါင်းစပ်ပုံ အကုန်ရတယ်။'},
+     {t:'L တန်ဖိုးတွေ ရှာ',think:`l₁ = ${l1}, l₂ = ${l2}။ L က ဘယ်ကနေ ဘယ်အထိ ရမလဲ?`,ans:`L = l₁+l₂ ကနေ |l₁−l₂| အထိ ၁ စီလျော့ → L = <b>${Ls.join(', ')}</b> → <b>${Ls.map(x=>LL[x]).join(', ')}</b>`},
+     {t:'S တန်ဖိုးတွေ ရှာ',think:'Electron ၂ လုံး (s = ½ စီ) ဆိုရင် S = ?',ans:'S = ½ + ½ = <b>1</b> (triplet, 2S+1 = 3) နဲ့ |½ − ½| = <b>0</b> (singlet, 2S+1 = 1)'},
+     {t:'တွဲပြီး term အားလုံး ရေး',think:'L တစ်ခုချင်းစီကို S = 1 ရော S = 0 ရော တွဲရင်?',ans:`Term ${ts.length} ခု: $`+ts.map(t=>tsym(t.L,t.S)).join(',\\ ')+'$'},
+     {t:'J level တွေ (ဆရာ J ပါ မေးရင်)',think:'Term တစ်ခုချင်းစီရဲ့ J = L+S … |L−S|',ans:'$'+lev+'$'}];
+  }
+  const nb=2*l+1, micro=binom(2*nb,ne), seq=peel(l,ne), H=hundFill(l,ne);
+  const st=[
+   {t:'Microstate ဘယ်နှခုလဲ',think:`${lab}: box ${nb} ခု, spin-orbital ${2*nb} ခု ထဲကို electron ${ne} လုံး ထည့်ပုံ ဘယ်နှမျိုးလဲ?`,ans:`C(${2*nb}, ${ne}) = <b>${micro}</b> microstates။ ဒီဂဏန်းကို နောက်ဆုံးမှာ စစ်ဖို့ သုံးမယ်။`},
+   {t:'Microstate တွေ ချရေး (တစ်ပိုင်းတည်း ရေးရင် လုံလောက်)',think:`${micro} ခုလုံး ရေးရင် ရှည်လွန်းတယ်။ ဘယ်အပိုင်းကိုပဲ ရေးရင် ရမလဲ? ပြီးတော့ Pauli အရ ဘာကို မရေးရဘူးလဲ?`,
+    ans:`<b>M_L ≥ 0 နဲ့ M_S ≥ 0</b> ပဲ ရေးပါ (ကျန်တာ အနုတ်ဘက်မှာ တူတူပဲ ပြန်ထွက်လို့)။<br>⚠️ mₗ တူ spin တူ ၂ လုံး မရ (ဥပမာ (1⁺,1⁺) ❌)။ ⚠️ (1⁺,0⁻) နဲ့ (0⁻,1⁺) က တစ်ခုတည်း — ထပ်မရေးနဲ့။`+quadList(l,ne)},
+   {t:'M_L / M_S ဇယား ဆွဲ',think:'အပေါ်က list ကို M_L (row) × M_S (column) ဇယားထဲ အရေအတွက်နဲ့ ထည့်ပါ',ans:msTable(seq[0].before)}];
+  seq.forEach((t,k)=>{ const used=(2*t.L+1)*(2*t.S+1);
+   st.push({t:`Term ${k+1} ကို ဖဲ့ထုတ်`,think:'ကျန်တဲ့ ဇယားမှာ M_L အကြီးဆုံး row က ဘယ်ဟာလဲ? အဲဒီ row ထဲ ဂဏန်းရှိတဲ့ M_S အကြီးဆုံးက?'+msTable(t.before),
+    ans:`အဝါ row: M_L(max) = ${t.L} → <b>L = ${t.L} (${LL[t.L]})</b>၊ M_S(max) = ${t.S%1?(t.S*2)+'/2':t.S} → <b>S = ${t.S%1?(t.S*2)+'/2':t.S}</b> → <span class="big">$${tsym(t.L,t.S)}$</span><br>ဒီ term က M_L = −${t.L}…+${t.L}, M_S = −${t.S%1?(t.S*2)+'/2':t.S}…+${t.S%1?(t.S*2)+'/2':t.S} ကွက်တိုင်းက တစ်ခုစီ ယူသွားတယ် = (2L+1)(2S+1) = ${2*t.L+1}×${2*t.S+1} = <b>${used}</b> microstates`+msTable(t.before,t.L)+(k<seq.length-1?'<div class="small mm">ဖယ်ပြီး ကျန်တာနဲ့ နောက် term ဆက်ရှာ ⬇</div>':'<div class="small mm">ဒါ နောက်ဆုံး term — ဇယား ကုန်ပြီ ✅</div>')}); });
+  st.push({t:'စစ်ဆေး',think:'ရလာတဲ့ term တွေရဲ့ (2L+1)(2S+1) ပေါင်းလဒ်က microstate စုစုပေါင်းနဲ့ ညီလား?',ans:`${seq.map(t=>(2*t.L+1)*(2*t.S+1)).join(' + ')} = <b>${micro}</b> ✅ → term အားလုံး: $${seq.map(t=>tsym(t.L,t.S)).join(',\\ ')}$`});
+  const sorted=[...seq].sort((a,b)=>b.S-a.S||b.L-a.L);
+  const lev=sorted.map(t=>{const J=[]; for(let j=t.L+t.S;j>=Math.abs(t.L-t.S)-1e-9;j--) J.push(tsym(t.L,t.S,j)); return J.join(',\\ ');}).join(L`;\ \ `);
+  st.push({t:'Hund နဲ့ စီ၊ J level တွေ ရေး',think:'ဘယ် term က အနိမ့်ဆုံးလဲ? (S အကြီးဆုံး → L အကြီးဆုံး) Term တစ်ခုချင်းစီရဲ့ J တွေက?',
+   ans:`Energy အနိမ့် → အမြင့်: $${sorted.map(t=>tsym(t.L,t.S)).join(' < ')}$ (Hund ① ② — ground term ကိုပဲ သေချာတယ်)<br>J levels: $${lev}$<br>Ground level: <b>$${tsym(H.L,H.S,H.J)}$</b>`});
+  return st;
+}
+function renderAllW(){
+  const S=allWalkSteps();
+  $('#aSel').innerHTML=AEX.map((e,i)=>`<option value="${i}" ${i===ax?'selected':''}>${e[0]}</option>`).join('');
+  let h=''; S.forEach((s,i)=>{ if(i>astep) return; const open=i<astep||ashow;
+    h+=`<div class="pstep ${i<astep?'done':'cur'}"><div class="phd"><span class="pnum">${i<astep?'✓':i+1}</span><div style="flex:1"><b class="mm">${s.t}</b></div></div>
+     <div class="think mm">🤔 ${s.think}</div>${open?`<div class="pwhy mm">${s.ans}</div>`:`<button class="btn alt small ashow">👀 အဖြေပြ (ကိုယ်တိုင် အရင်စဉ်းစားပြီးမှ)</button>`}</div>`; });
+  if(astep<S.length-1&&ashow) h+=`<div style="text-align:right"><button class="btn" id="aNext">Next step ▶</button></div>`;
+  if(astep===S.length-1&&ashow) h+=`<div class="ans mm">🎉 ပြီးပြီ! နောက် configuration ရွေးပြီး ထပ်လုပ်ကြည့်ပါ၊ ဒါမှမဟုတ် <button class="btn small" onclick="practiceAll()">🪜 ကိုယ်တိုင် ဖြေကြည့်မယ်</button></div>`;
+  $('#aSteps').innerHTML=h;
+  $$('#aSteps .ashow').forEach(b=>b.onclick=()=>{ashow=true;renderAllW();});
+  const nx=$('#aNext'); if(nx) nx.onclick=()=>{astep++;ashow=false;renderAllW(); const c=$('#aSteps .pstep.cur'); if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'});};
+  math($('#aSteps'));
+}
+function buildAllW(){ $('#aSel').onchange=()=>{ax=+$('#aSel').value;astep=0;ashow=false;renderAllW();}; $('#aAll').onclick=()=>{astep=allWalkSteps().length-1;ashow=true;renderAllW();}; $('#aReset').onclick=()=>{astep=0;ashow=false;renderAllW();}; renderAllW(); }
+function lessonTab(w){ $$('#lSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.w===w)); $('#lGS').style.display=w==='gs'?'':'none'; $('#lAllW').style.display=w==='all'?'':'none'; }
+
 /* ===================== TERM SYMBOL LESSON ===================== */
 const LEX=[
  ['C','1s² 2s² 2p²','2p',1,2],['N','1s² 2s² 2p³','2p',1,3],['O','1s² 2s² 2p⁴','2p',1,4],['F','1s² 2s² 2p⁵','2p',1,5],
@@ -1128,6 +1318,7 @@ function buildLesson(){
 }
 function subTab(s){ $$('#pSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===s)); $('#pracWrap').style.display=s==='prac'?'':'none'; $('#learnWrap').style.display=s==='learn'?'':'none'; }
 function openLearn(){ goTab('practice'); subTab('learn'); }
+function openAllTerms(){ openLearn(); lessonTab('all'); }
 function practiceAll(){ goTab('practice'); subTab('prac'); $$('#pChips .chip')[0].click(); const i=PRACTICE.findIndex(p=>p.name.startsWith('All possible terms — equivalent')); $('#pType').value=i; newP(); window.scrollTo({top:0,behavior:'smooth'}); }
 function lessonToPractice(){ subTab('prac'); const i=PRACTICE.findIndex(p=>p.name.startsWith('Ground-state')); $('#pType').value=i; if($('#pType').value!=String(i)){ $$('#pChips .chip')[0].click(); $('#pType').value=i; } newP(); window.scrollTo({top:0,behavior:'smooth'}); }
 
@@ -1135,6 +1326,59 @@ function lessonToPractice(){ subTab('prac'); const i=PRACTICE.findIndex(p=>p.nam
 function ch(correct,wrongs){ const o=[correct]; wrongs.forEach(w=>{ if(!o.includes(w)) o.push(w); }); const s=shuffle(o.slice(0,4)); return {opts:s, ans:s.indexOf(correct)}; }
 const STRATEGY='<b>🧭 စာမေးပွဲခန်းမှာ ဘယ်ကစမလဲ — အမြဲ ဒီ ၅ ဆင့်</b><ol style="margin:6px 0 0;padding-left:22px"><li><b>Given</b> — ပေးထားတဲ့ ဂဏန်း၊ unit တွေကို ချရေး</li><li><b>Find</b> — ဘာရှာခိုင်းလဲ (unit ပါ) ချရေး</li><li><b>Formula</b> — Given နဲ့ Find နှစ်ခုလုံးပါတဲ့ formula ကို ရွေးရေး</li><li><b>Substitute</b> — ဂဏန်းအစားထိုး၊ အပိုင်းလိုက် တွက်</li><li><b>Answer + unit</b> — အဖြေ၊ unit၊ အရွယ်အစား သင့်တော်လား စစ်</li></ol>';
 const PRACTICE=[
+{t:14,name:'⭐ Angles of the angular momentum vector (2023 Q4 type)',gen(){
+  const l=pick([1,2,2,3,0.5,1.5]); const Lm=Math.sqrt(l*(l+1)); const ms=[]; for(let m=l;m>=-l-1e-9;m--) ms.push(m); const mi=pick(ms.filter(m=>m!==0)); const th=Math.acos(mi/Lm)*180/Math.PI;
+  const lab=l===0.5?'an electron spin (s = ½)':`a particle with l = ${l%1?(l*2)+'/2':l}`;
+  return {text:`Calculate the angles that the angular momentum vector of ${lab} can make with the z-axis.`,given:`l = ${l%1?(l*2)+'/2':l}`,find:'θ for every mₗ',
+  steps:[
+   {q:'ဘယ် formula?',type:'choice',...ch(L`$\cos\theta=\dfrac{m_l}{\{l(l+1)\}^{1/2}}$`,[L`$\cos\theta=\dfrac{m_l}{l}$`,L`$\sin\theta=\dfrac{m_l}{\{l(l+1)\}^{1/2}}$`,L`$\theta=\dfrac{m_l}{l(l+1)}$`]),hint:'Vector အလျား = √(l(l+1)) ħ, z ပေါ်က projection = mₗħ → cos θ = (ကပ်ဘက်)/(hypotenuse)',why:'cos θ = l_z/|l|'},
+   {q:L`$\{l(l+1)\}^{1/2}$ = ? (ħ units)`,type:'num',ans:Lm,hint:`√(${l}×${l+1}) = √${l*(l+1)}`,why:sf(Lm,4)+' ħ'},
+   {q:'mₗ တန်ဖိုး ဘယ်နှခု ရှိလဲ?',type:'num',ans:ms.length,tol:0,hint:'2l + 1 ခု (l ကနေ −l)',why:'mₗ = '+ms.map(m=>m%1?(m*2)+'/2':m).join(', ')},
+   {q:`mₗ = ${mi%1?(mi*2)+'/2':mi} အတွက် θ (degree) = ?`,type:'num',ans:th,unit:'°',tol:0.01,hint:`cos θ = ${mi}/${sf(Lm,4)} = ${sf(mi/Lm,4)} → θ = cos⁻¹(...) (calculator ကို DEG mode)`,why:th.toFixed(1)+'°'},
+   {q:'mₗ = 0 ဆိုရင် θ = ?',type:'num',ans:90,unit:'°',tol:0.001,hint:'cos θ = 0',why:'90° (l ကိန်းပြည့်ဆိုမှ mₗ = 0 ရှိ)'},
+   {q:'Vector က z-axis အတိအကျ (θ = 0°) ညွှန်နိုင်လား?',type:'choice',...ch('မညွှန်နိုင်ဘူး — mₗ ≤ l < √(l(l+1)) ဖြစ်လို့ cos θ < 1',['ညွှန်နိုင်တယ် — mₗ = l ဆိုရင်','l ကြီးမှ ညွှန်နိုင်တယ်']),hint:'mₗ အကြီးဆုံး = l ကို √(l(l+1)) နဲ့ နှိုင်းယှဉ်ကြည့်',why:'θ အငယ်ဆုံး = cos⁻¹(l/√(l(l+1))) &gt; 0'+'<div class="svgbox" style="text-align:center">'+vecSVG(l)+'</div>'}]};}},
+{t:12,name:'Vibration of a diatomic (harmonic oscillator)',gen(){
+  const mol=pick([['¹H³⁵Cl',1.008,34.97,516],['¹H⁷⁹Br',1.008,78.92,412],['¹²C¹⁶O',12.000,15.995,1902],['¹H¹⁹F',1.008,19.00,966],['²H³⁵Cl',2.014,34.97,516]]);
+  const mu=mol[1]*mol[2]/(mol[1]+mol[2]), w=Math.sqrt(mol[3]/(mu*K.u)), nu=w/(2*Math.PI*CCM), E0=0.5*HB*w;
+  return {text:`The force constant of ${mol[0]} is ${mol[3]} N m⁻¹. Calculate (a) the vibrational wavenumber and (b) the zero-point energy. (masses: ${mol[1]} u and ${mol[2]} u)`,given:`k_f = ${mol[3]} N m⁻¹, m = ${mol[1]}, ${mol[2]} u`,find:'ν̃ (cm⁻¹), E₀ (J)',
+  steps:[
+   {q:'Reduced mass μ (u) = ?',type:'num',ans:mu,unit:'u',hint:`μ = m₁m₂/(m₁+m₂) = ${mol[1]}×${mol[2]}/(${mol[1]}+${mol[2]})`,why:sf(mu,4)+' u = '+sf(mu*K.u)+' kg'},
+   {q:'ω = (k/μ)^½ = ? (s⁻¹)',type:'num',ans:w,unit:'s⁻¹',hint:'μ ကို kg ပြောင်း (× 1.6605×10⁻²⁷)',why:sf(w)+' s⁻¹'},
+   {q:'ν̃ = ω/(2πc) = ? (cm⁻¹)',type:'num',ans:nu,unit:'cm⁻¹',hint:'c = 2.998×10¹⁰ cm s⁻¹ (cm⁻¹ လိုချင်လို့ cm/s သုံး)',why:sf(nu,4)+' cm⁻¹'},
+   {q:'Zero-point energy E₀ = ½ħω = ? (J)',type:'num',ans:E0,unit:'J',hint:'ħ = 1.0546×10⁻³⁴ J s',why:sf(E0)+' J'}]};}},
+{t:13,name:'Particle on a ring (benzene-type)',gen(){
+  const r=pick([130,135,140,145,150]), N=pick([6,6,2,10]); const homo=N===2?0:(N===6?1:2), lumo=homo+1;
+  const I=K.me*(r*1e-12)**2, dE=(lumo*lumo-homo*homo)*HB*HB/(2*I), lam=K.h*K.c/dE*1e9;
+  return {text:`Treat the ${N} π electrons of a cyclic conjugated molecule as particles on a ring of radius ${r} pm. Calculate the wavelength of the HOMO → LUMO transition.`,given:`${N} electrons, r = ${r} pm, m = mₑ`,find:'λ (nm)',
+  steps:[
+   {q:'HOMO ရဲ့ |mₗ| = ?',type:'num',ans:homo,tol:0,hint:'mₗ = 0 မှာ electron 2 လုံး၊ |mₗ| ≥ 1 level တစ်ခုစီမှာ 4 လုံး (±mₗ degenerate) — အောက်ကနေ ဖြည့်',why:'|mₗ| = '+homo},
+   {q:'LUMO ရဲ့ |mₗ| = ?',type:'num',ans:lumo,tol:0,hint:'HOMO ရဲ့ နောက် level',why:'|mₗ| = '+lumo},
+   {q:'I = mₑr² = ? (kg m²)',type:'num',ans:I,hint:`9.109×10⁻³¹ × (${r}×10⁻¹²)²`,why:sf(I)+' kg m²'},
+   {q:'ΔE = (m_LUMO² − m_HOMO²)ħ²/2I = ? (J)',type:'num',ans:dE,unit:'J',hint:`(${lumo}² − ${homo}²) × (1.0546×10⁻³⁴)² / (2 × I)`,why:sf(dE)+' J'},
+   {q:'λ = hc/ΔE = ? (nm)',type:'num',ans:lam,unit:'nm',hint:'hc = 1.986×10⁻²⁵ J m → nm အတွက် × 10⁹',why:sf(lam,4)+' nm'}]};}},
+{t:14,name:'Rigid rotor: levels & transition',gen(){
+  const mol=pick([['¹H³⁵Cl',1.008,34.97,127.5],['¹²C¹⁶O',12.000,15.995,112.8],['¹H⁷⁹Br',1.008,78.92,141.4]]); const l=rnd(0,3);
+  const mu=mol[1]*mol[2]/(mol[1]+mol[2])*K.u, I=mu*(mol[3]*1e-12)**2, B=HB/(4*Math.PI*CCM*I);
+  return {text:`${mol[0]} has bond length ${mol[3]} pm. Treat it as a rigid rotor: find its moment of inertia, rotational constant B̃, the degeneracy of level l = ${l+1}, and the wavenumber of the l = ${l} → ${l+1} transition.`,given:`R = ${mol[3]} pm, masses ${mol[1]}, ${mol[2]} u`,find:'I, B̃, g, ν̃',
+  steps:[
+   {q:'I = μR² = ? (kg m²)',type:'num',ans:I,hint:'μ = m₁m₂/(m₁+m₂) (kg) × R² (m)',why:sf(I)+' kg m²'},
+   {q:'B̃ = ħ/(4πcI) = ? (cm⁻¹)',type:'num',ans:B,unit:'cm⁻¹',hint:'c = 2.998×10¹⁰ cm s⁻¹',why:sf(B,4)+' cm⁻¹'},
+   {q:`l = ${l+1} ရဲ့ degeneracy = ?`,type:'num',ans:2*l+3,tol:0,hint:'2l + 1',why:''+(2*l+3)},
+   {q:`ν̃(${l} → ${l+1}) = ? (cm⁻¹)`,type:'num',ans:2*B*(l+1),unit:'cm⁻¹',hint:'ν̃ = 2B̃(l+1) (lower level l ကိုသုံး)',why:sf(2*B*(l+1),4)+' cm⁻¹'}]};}},
+{t:15,name:'Second-order perturbation (two-level)',gen(){
+  const E0=0, E1=pick([2,4,5,8,10]), H=pick([0.2,0.4,0.5,1]); const E2=H*H/(E0-E1);
+  return {text:`A ground state (E₀⁽⁰⁾ = 0) is mixed by a perturbation with one excited state at E₁⁽⁰⁾ = ${E1} eV; the matrix element is H⁽¹⁾₁₀ = ${H} eV and E₀⁽¹⁾ = 0. Estimate the ground-state energy to second order.`,given:`E₀ = 0, E₁ = ${E1} eV, H₁₀ = ${H} eV`,find:'E₀⁽²⁾',
+  steps:[
+   {q:'ဘယ် formula?',type:'choice',...ch(L`$E_0^{(2)}=\sum\dfrac{|H^{(1)}_{n0}|^2}{E_0^{(0)}-E_n^{(0)}}$`,[L`$E_0^{(2)}=\sum\dfrac{|H^{(1)}_{n0}|^2}{E_n^{(0)}-E_0^{(0)}}$`,L`$E_0^{(2)}=\int\psi_0\hat H^{(1)}\psi_0d\tau$`,L`$E_0^{(2)}=H^{(1)}_{n0}(E_0-E_n)$`]),hint:'Ground state ကို အမြဲ နိမ့်စေရမယ် → ပိုင်းခြေ E₀ − Eₙ (အနုတ်)',why:'second-order formula'},
+   {q:'E₀⁽²⁾ = ? (eV)',type:'num',ans:E2,unit:'eV',hint:`${H}² / (0 − ${E1})`,why:sf(E2,4)+' eV'},
+   {q:'Ground state energy က တက်လား ကျလား?',type:'choice',...ch('ကျတယ် (more negative)',['တက်တယ်','မပြောင်းဘူး']),hint:'E⁽²⁾ ရဲ့ sign',why:'Second order always lowers the ground state'}]};}},
+{t:16,name:'Lifetime broadening',gen(){
+  const tau=pick([0.1,0.5,1,2,5,10,50]); const dn=1/(2*Math.PI*CCM*tau*1e-12), dE=HB/(tau*1e-12);
+  return {text:`An excited state has a lifetime of ${tau} ps. Estimate the width of the spectral line (in cm⁻¹ and J).`,given:`τ = ${tau} ps`,find:'δν̃, δE',
+  steps:[
+   {q:'ဘယ် idea?',type:'choice',...ch('Uncertainty: δE ≈ ħ/τ',['δE ≈ hτ','δE ≈ τ/ħ']),hint:'Lifetime တိုလေ energy မသေချာလေ',why:'δE ≈ ħ/τ'},
+   {q:'δE = ? (J)',type:'num',ans:dE,unit:'J',hint:`1.0546×10⁻³⁴ / (${tau}×10⁻¹²)`,why:sf(dE)+' J'},
+   {q:'δν̃ = ? (cm⁻¹)',type:'num',ans:dn,unit:'cm⁻¹',hint:'δν̃ = δE/hc  (သို့ 5.3 cm⁻¹ / (τ/ps))',why:sf(dn,3)+' cm⁻¹'}]};}},
 {t:17,name:'Wavelength of a spectral line',gen(){
   const Z=pick([1,1,2,3]), n1=pick([1,2,2,3]), n2=n1+rnd(1,3), R=Z===1?K.RH:K.Rinf, at=Z===1?'H':Z===2?'He⁺':'Li²⁺';
   const br=1/(n1*n1)-1/(n2*n2), nu=Z*Z*R*br, lam=1e7/nu;
@@ -1369,7 +1613,7 @@ function answer(i){ if(qDone)return; qDone=true; qTotal++; const ok=i===qCur.ans
 function quizTopic(n){ goTab('quiz'); $$('#qChips .chip').find(x=>x.dataset.k==String(n)).click(); }
 
 /* ===================== init ===================== */
-function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildPractice(); buildLesson(); buildQuiz(); }
+function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildPractice(); buildLesson(); buildAllW(); buildQuiz(); }
 /* ===================== PWA ===================== */
 try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 let deferredPrompt=null;
