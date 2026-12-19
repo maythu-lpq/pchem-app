@@ -139,6 +139,7 @@ canvas{max-width:100%;background:#fff;border-radius:14px;border:1.5px solid var(
 .qlist td:nth-child(3){font-family:Nunito,sans-serif;font-size:13px;line-height:1.7}
 .mstab .hirow td,.mstab .hirow th{background:var(--sun)}
 .mstab td,.mstab th{text-align:center;padding:4px 8px;border:1px solid var(--line)}
+.tvtab{margin:0 auto}.tvtab td{min-width:70px;height:42px;font-size:17px;font-weight:700}.tvtab td.hl{background:var(--sun2);color:#8a5a00}.tvtab td.lead{outline:3px solid var(--lav);outline-offset:-3px}.tvtab .mn{font-size:11px;color:#c0611d;margin-left:3px}.tvchip{display:inline-block;background:var(--lav2);border-radius:999px;padding:2px 12px;margin:3px}
 .recipe>div{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
 .rn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
 .think{background:var(--lav2);border-radius:12px;padding:8px 12px;margin:6px 0;font-size:14.5px}
@@ -278,6 +279,17 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
      <button class="btn alt small" id="aReset">↺ အစကပြန်</button><button class="btn alt small" id="aAll">⏩ အဆင့်အားလုံးပြ</button>
     </div>
     <div id="aSteps"></div>
+   </div>
+   <div class="card">
+    <h2>📊 ဇယားနည်း — ပုံနဲ့ တစ်ဆင့်ချင်း</h2>
+    <p class="mm small">M_L ≥ 0 နဲ့ M_S ≥ 0 အကွက်တွေပဲ ဖြည့်တဲ့ “တစ်ဝက်ဇယား” (ကျန်တဲ့အကွက်တွေက မှန်ထဲကပုံရိပ်လို တူတူပဲ)။ ◀ ▶ နှိပ်ပြီး term တစ်ခုချင်း ဖြတ်ထုတ်ပုံ ကြည့်ပါ။ <b style="background:var(--sun2);padding:0 4px">အဝါ</b> = 1 စီ နှုတ်မယ့် အကွက်၊ <b style="outline:2px solid var(--lav);padding:0 4px">ခရမ်းဘောင်</b> = စမှတ် (အဲဒီ M_L → L၊ M_S → S)။</p>
+    <label class="f" style="max-width:280px">Configuration ရွေးပါ<select id="tvSel"></select></label>
+    <div id="tvCap" class="mm" style="text-align:center;font-weight:700;min-height:58px;margin:12px 0 8px"></div>
+    <div style="overflow-x:auto"><table class="mstab tvtab" id="tvTab"></table></div>
+    <div id="tvNote" class="mm small" style="text-align:center;margin-top:8px;min-height:30px"></div>
+    <div class="fcnav"><button class="btn alt" id="tvPrev">◀</button><span id="tvNo" class="small"></span><button class="btn alt" id="tvNext">▶</button></div>
+    <div style="text-align:center"><div class="small mm" style="color:var(--soft)">ရပြီးသား term များ</div><div id="tvChips" style="min-height:32px"></div></div>
+    <div class="tip c-sun mm small" style="margin-top:10px"><b>⚡ Electron ၂ လုံး (p², d²) ဇယား အမြန်ဖြည့်နည်း</b>① M_S = 1 ကော်လံ: box ၂ ခု ရွေးပြီး ↑↑ ထည့် → mₗ ပေါင်းလဒ် (≥ 0) တွေ ရေတွက်။ ② M_S = 0 အကွက် = (M_S = 1 အကွက် × 2) + (box တစ်ခုတည်းမှာ ↑↓ ထည့်လို့ အဲဒီ M_L ရရင် 1)။ ×2 က ↑↓ နဲ့ ↓↑ ၂ မျိုး ထည့်လို့ရလို့ပါ။ ဥပမာ d², M_L = 2: (2,0) တစ်မျိုး → 1×2 + (+1 box မှာ ↑↓) 1 = 3။</div>
    </div>
    <div class="card mm">
     <h3>🧩 Possible term အားလုံး ရှာနည်း</h3>
@@ -1306,7 +1318,41 @@ function renderAllW(){
   const nx=$('#aNext'); if(nx) nx.onclick=()=>{astep++;ashow=false;aWrong=[];renderAllW(); const c=$('#aSteps .pstep.cur'); if(c)c.scrollIntoView({behavior:'smooth',block:'nearest'});};
   math($('#aSteps'));
 }
-function buildAllW(){ const reset=()=>{aSteps=null;aWrong=[];}; $('#aSel').onchange=()=>{ax=+$('#aSel').value;astep=0;ashow=false;reset();renderAllW();}; $('#aAll').onclick=()=>{ if(!aSteps) aSteps=allWalkSteps(); astep=aSteps.length-1;ashow=true;aWrong=[];renderAllW();}; $('#aReset').onclick=()=>{astep=0;ashow=false;reset();renderAllW();}; renderAllW(); }
+function buildAllW(){ const reset=()=>{aSteps=null;aWrong=[];}; $('#aSel').onchange=()=>{ax=+$('#aSel').value;astep=0;ashow=false;reset();renderAllW();}; $('#aAll').onclick=()=>{ if(!aSteps) aSteps=allWalkSteps(); astep=aSteps.length-1;ashow=true;aWrong=[];renderAllW();}; $('#aReset').onclick=()=>{astep=0;ashow=false;reset();renderAllW();}; renderAllW(); buildTV(); }
+/* ===================== half-table visual stepper (ဇယားနည်း ပုံနဲ့) ===================== */
+const TVX=[['d² (ဆရာ့ဥပမာ · Ti²⁺)',2,2],['p² (C)',1,2],['p³ (N)',1,3],['p⁴ (O)',1,4],['d³ (V²⁺, Cr³⁺)',2,3]];
+let tvx=0, tvk=0;
+function tvData(l,ne){ const T=allTerms(l,ne), tb=T.table; let mL=0,mS=0;
+  Object.keys(tb).forEach(k=>{ const [a,b]=k.split(',').map(Number); if(a>mL)mL=a; if(b>mS)mS=b; });
+  const rows=[],cols=[]; for(let a=mL;a>=0;a--) rows.push(a); for(let b=mS;b>=0;b-=2) cols.push(b);
+  const st=[{}]; rows.forEach(a=>cols.forEach(b=>{ st[0][a+','+b]=tb[a+','+b]||0; }));
+  T.terms.forEach((t,i)=>{ const s=Object.assign({},st[i]), S2=Math.round(2*t.S); for(let a=0;a<=t.L;a++) for(let b=S2;b>=0;b-=2) if(s[a+','+b]!==undefined) s[a+','+b]--; st.push(s); });
+  return {T,rows,cols,st}; }
+function tvMS(b){ return b%2 ? '+'+b+'/2' : (b>0?'+':'')+(b/2); }
+function renderTV(){ const [lab,l,ne]=TVX[tvx], D=tvData(l,ne), n=D.T.terms.length; if(tvk>n+1) tvk=n+1;
+  const k=tvk, st=k===0?D.st[0]:D.st[Math.min(k-1,n)], t=(k>=1&&k<=n)?D.T.terms[k-1]:null, S2=t?Math.round(2*t.S):0;
+  let h='<tr><th>M<sub>L</sub> \\ M<sub>S</sub></th>'+D.cols.map(b=>'<th>'+tvMS(b)+'</th>').join('')+'</tr>';
+  D.rows.forEach(a=>{ h+='<tr><th>'+a+'</th>'; D.cols.forEach(b=>{ let cls='',ex='',sub='';
+    if(t&&a<=t.L&&b<=S2){ cls='hl'; ex='<span class="mn">−1</span>'; if(a===t.L&&b===S2) cls+=' lead'; }
+    if(k===0&&ne===2&&b===0){ const up=D.st[0][a+',2']||0, pr=(a%2===0&&a/2<=l)?1:0; sub='<div class="small" style="color:var(--soft);font-weight:500">('+up+'×2'+(pr?'+1':'')+')</div>'; }
+    h+='<td class="'+cls+'">'+st[a+','+b]+ex+sub+'</td>'; }); h+='</tr>'; });
+  $('#tvTab').innerHTML=h;
+  let cap,note;
+  if(k===0){ cap=lab+': ဇယား ဖြည့်ပြီး (microstate စုစုပေါင်း '+D.T.micro+')';
+    note= ne===2 ? 'M_S = 1 ကော်လံ = ↑↑ ပုံ ရေတွက် · M_S = 0 = (M_S = 1) × 2 + ↑↓' : 'M_S အပေါင်း ကော်လံတွေပဲ ရေတွက်ပါ (↑ များတဲ့ ပုံတွေ) · ▶ နှိပ်ပြီး စဖြတ်ပါ'; }
+  else if(t){ const deg=(2*t.L+1)*(S2+1);
+    cap='ကျန်တဲ့ M_L အကြီးဆုံး = '+t.L+'၊ အဲဒီ row ထဲ M_S အကြီးဆုံး = '+tvMS(S2)+' → L = '+t.L+', S = $'+fr(t.S)+'$ → $'+tsym(t.L,t.S)+'$';
+    note='M_L = '+(t.L?t.L+'…0':'0')+'၊ M_S = '+(S2>1?tvMS(S2)+'…'+(S2%2?'+1/2':'0'):tvMS(S2))+' အကွက်တိုင်းကနေ 1 စီ နှုတ် · $'+tsym(t.L,t.S)+'$ = (2S+1)(2L+1) = '+(S2+1)+'×'+(2*t.L+1)+' = '+deg+' microstates'; }
+  else { const H=hundFill(l,ne);
+    cap='ဇယား အလွတ် ဖြစ်သွားပြီ ✅';
+    note=D.T.terms.map(x=>(2*x.L+1)*(Math.round(2*x.S)+1)).join(' + ')+' = '+D.T.micro+' ✓ · Ground state (Hund) = $'+tsym(H.L,H.S,H.J)+'$'; }
+  $('#tvCap').innerHTML=cap; $('#tvNote').innerHTML=note; $('#tvNo').textContent='အဆင့် '+k+' / '+(n+1);
+  $('#tvChips').innerHTML=D.T.terms.slice(0,Math.min(k,n)).map(x=>'<span class="tvchip">$'+tsym(x.L,x.S)+'$</span>').join('');
+  math($('#tvCap')); math($('#tvNote')); math($('#tvChips')); }
+function buildTV(){ $('#tvSel').innerHTML=TVX.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('');
+  $('#tvSel').onchange=()=>{ tvx=+$('#tvSel').value; tvk=0; renderTV(); };
+  $('#tvNext').onclick=()=>{ tvk++; renderTV(); }; $('#tvPrev').onclick=()=>{ if(tvk>0){ tvk--; renderTV(); } };
+  renderTV(); }
 function lessonTab(w){ $$('#lSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.w===w)); $('#lGS').style.display=w==='gs'?'':'none'; $('#lAllW').style.display=w==='all'?'':'none'; }
 
 /* ===================== TERM SYMBOL LESSON ===================== */
