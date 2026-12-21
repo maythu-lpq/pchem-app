@@ -145,6 +145,11 @@ canvas{max-width:100%;background:#fff;border-radius:14px;border:1.5px solid var(
 .bxo .bxa{width:54px;display:flex;justify-content:center;gap:2px}.bxa small{font-size:10px;color:var(--soft)}.big{font-size:20px}.tsbig{font-size:28px;text-align:center}
 .whybox{background:#ffecec;border-left:4px solid #ff7b7b;border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px}
 .opts-done .opt{margin:5px 0;padding:6px 12px}
+.favbtn{position:absolute;top:10px;right:12px;border:0;background:#fff;border-radius:50%;width:42px;height:42px;font-size:22px;cursor:pointer;box-shadow:0 2px 8px rgba(120,90,170,.18);z-index:2}
+.favbtn.on{background:var(--pink2)}
+.favbtn:focus-visible{outline:3px solid var(--lav)}
+.cbx{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer;background:#fff;white-space:nowrap}
+.cbx input{width:18px;height:18px;min-height:0;margin:0;accent-color:#b79cf2}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 .katex-display{margin:.4em 0}
 .small{font-size:13px;color:var(--soft)}
@@ -230,7 +235,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
     <p class="mm small">ကတ်ကို နှိပ်ရင် လှန်မယ်။ နောက်ကျောမှာ exam အဖြေပုံစံ (Definition → Formula → Symbols → Example) အတိုင်း ရေးထားတယ်။</p>
     <div class="chips" id="fcChips"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <label class="small"><input type="checkbox" id="fcStar"> ⭐ only</label>
+      <label class="cbx"><input type="checkbox" id="fcStar"> ⭐ only</label>
+      <label class="cbx"><input type="checkbox" id="fcFav"> 💜 Favorites (<span id="fcFavN">0</span>)</label>
       <button class="btn alt small" id="fcShuffle">🔀 Shuffle</button>
       <button class="btn alt small" id="fcMode">📋 List view</button>
     </div>
@@ -1178,18 +1184,26 @@ let fcT=0, fcI=0, fcDeck=[], fcListMode=false;
 function buildCards(){
   $('#fcChips').innerHTML=['All',...Object.keys(TOPICS)].map(k=>`<button class="chip ${k==='All'?'on':''}" data-k="${k==='All'?0:k}">${k==='All'?'All':'T'+k}</button>`).join('');
   $$('#fcChips .chip').forEach(c=>c.onclick=()=>{fcT=+c.dataset.k; $$('#fcChips .chip').forEach(x=>x.classList.toggle('on',x===c)); deck();});
-  $('#fcStar').onchange=deck; $('#fcShuffle').onclick=()=>{fcDeck=shuffle(fcDeck);fcI=0;showCard();};
+  $('#fcStar').onchange=deck; $('#fcFav').onchange=deck; updFavN(); $('#fcShuffle').onclick=()=>{fcDeck=shuffle(fcDeck);fcI=0;showCard();};
   $('#fcMode').onclick=()=>{fcListMode=!fcListMode; $('#fcMode').textContent=fcListMode?'🃏 Card view':'📋 List view'; $('#fcSingle').style.display=fcListMode?'none':''; $('#fcList').style.display=fcListMode?'':'none'; deck();};
   $('#fc').onclick=()=>$('#fc').classList.toggle('flip'); $('#fcPrev').onclick=()=>{fcI=(fcI-1+fcDeck.length)%fcDeck.length;showCard()}; $('#fcNext').onclick=()=>{fcI=(fcI+1)%fcDeck.length;showCard()};
   deck();
 }
 function backHTML(c){ return `<div class="sec"><span class="lab">Definition</span>${c.en}</div><div class="sec mm">🇲🇲 ${c.mm}</div><div class="sec"><span class="lab">Formula</span>$$${c.f}$$</div><div class="sec small"><span class="lab">Symbols</span>${c.sym}</div><div class="sec"><span class="lab">Example</span>${c.ex}</div>`; }
-function deck(){ fcDeck=CARDS.filter(c=>(!fcT||c.t===fcT)&&(!$('#fcStar').checked||c.star)); fcDeck.sort((a,b)=>(b.star||0)-(a.star||0)); fcI=0;
-  if(fcListMode){ $('#fcList').innerHTML=fcDeck.map(c=>`<div class="list-card"><b style="font-size:17px">${c.star?'<span class="star">⭐</span> ':''}${c.term}</b> <span class="tbadge">T${c.t}</span>${backHTML(c)}</div>`).join(''); math($('#fcList')); }
+let favs=new Set(); try{ favs=new Set(JSON.parse(localStorage.getItem('pchemFavs')||'[]')); }catch(e){}
+function saveFavs(){ try{ localStorage.setItem('pchemFavs',JSON.stringify([...favs])); }catch(e){} updFavN(); }
+function updFavN(){ const n=$('#fcFavN'); if(n) n.textContent=favs.size; }
+function favBtn(c){ const on=favs.has(c.term); return `<button class="favbtn ${on?'on':''}" data-term="${c.term.replace(/"/g,'&quot;')}" aria-label="${on?'Remove from favorites':'Add to favorites'}" title="Favorite">${on?'💜':'🤍'}</button>`; }
+function bindFav(root){ root.querySelectorAll('.favbtn').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const t=b.dataset.term; if(favs.has(t)) favs.delete(t); else favs.add(t); saveFavs();
+  root.querySelectorAll('.favbtn').forEach(x=>{ if(x.dataset.term===t){ const on=favs.has(t); x.classList.toggle('on',on); x.textContent=on?'💜':'🤍'; } });
+  if($('#fcFav').checked && !favs.has(t) && fcListMode){ deck(); } }); }
+function deck(){ const favOnly=$('#fcFav').checked; fcDeck=CARDS.filter(c=>(!fcT||c.t===fcT)&&(!$('#fcStar').checked||c.star)&&(!favOnly||favs.has(c.term))); fcDeck.sort((a,b)=>(b.star||0)-(a.star||0)); fcI=0;
+  if(fcListMode){ $('#fcList').innerHTML=fcDeck.length?fcDeck.map(c=>`<div class="list-card" style="position:relative">${favBtn(c)}<b style="font-size:17px">${c.star?'<span class="star">⭐</span> ':''}${c.term}</b> <span class="tbadge">T${c.t}</span>${backHTML(c)}</div>`).join(''):emptyFav(); bindFav($('#fcList')); math($('#fcList')); }
   else showCard(); }
-function showCard(){ const c=fcDeck[fcI]; $('#fc').classList.remove('flip'); if(!c){ $('#fcFront').innerHTML='No cards'; return; }
-  $('#fcFront').innerHTML=`<span class="tbadge">T${c.t} · ${TOPICS[c.t].name}</span><div class="term" style="margin-top:12px">${c.star?'<span class="star">⭐</span> ':''}${c.term}</div><p class="small mm">နှိပ်ပြီး လှန်ပါ 👆 · ကိုယ်တိုင် အရင်ပြောကြည့်ပါ</p>`;
-  $('#fcBack').innerHTML=backHTML(c); math($('#fcBack')); $('#fcCount').textContent=`${fcI+1} / ${fcDeck.length}`; }
+function emptyFav(){ return `<div class="card mm" style="text-align:center">${$('#fcFav').checked?'💜 Favorite ကတ် မရှိသေးဘူး။ ကတ်ပေါ်က 🤍 ကို နှိပ်ပြီး သိမ်းပါ။':'ကတ် မရှိဘူး'}</div>`; }
+function showCard(){ const c=fcDeck[fcI]; $('#fc').classList.remove('flip'); if(!c){ $('#fcFront').innerHTML=emptyFav(); $('#fcBack').innerHTML=''; $('#fcCount').textContent='0 / 0'; return; }
+  $('#fcFront').innerHTML=`${favBtn(c)}<span class="tbadge">T${c.t} · ${TOPICS[c.t].name}</span><div class="term" style="margin-top:12px">${c.star?'<span class="star">⭐</span> ':''}${c.term}</div><p class="small mm">နှိပ်ပြီး လှန်ပါ 👆 · ကိုယ်တိုင် အရင်ပြောကြည့်ပါ</p>`;
+  $('#fcBack').innerHTML=favBtn(c)+backHTML(c); bindFav($('#fc')); math($('#fcBack')); $('#fcCount').textContent=`${fcI+1} / ${fcDeck.length}`; }
 function cardTopic(n){ goTab('cards'); $$('#fcChips .chip').find(x=>x.dataset.k==String(n)).click(); }
 
 /* ----- all possible terms helpers ----- */
