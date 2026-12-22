@@ -169,6 +169,11 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 }
 #installBar{display:none;align-items:center;gap:10px;background:var(--ink);color:#fff;border-radius:16px;padding:10px 14px;margin:0 0 14px}
 #installBar .btn{background:#fff;color:var(--ink)}
+.fqq{background:var(--sky2);border-radius:14px;padding:10px 14px;line-height:1.8;overflow-x:auto}
+.fqw{font-size:15px}
+.fsheet{background:#fff;border:2px solid var(--line);border-left:6px solid #ff9db5;border-radius:12px;padding:12px 16px;margin:12px 0;line-height:2.1;overflow-x:auto;background-image:repeating-linear-gradient(transparent,transparent 33px,#eef0fb 33px,#eef0fb 34px)}
+.fsh{font-weight:800;margin-bottom:4px}
+.btn:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -189,6 +194,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 <main>
 <!-- ================= HOME ================= -->
 <section id="home" class="tab on">
+  <button class="btn" style="width:100%;margin:0 0 12px;font-size:16px" onclick="openFinal()">📝 Dec 23 Final ပုစ္ဆာ — တစ်ဆင့်ချင်း လေ့ကျင့်မယ်</button>
   <div id="installBar" class="mm"><span style="flex:1">📲 ဒီ app ကို ဖုန်းထဲ install လုပ်မလား?</span><button class="btn small" id="installBtn">Install</button></div>
   <div class="grid g3">
     <div class="tip c-lav mm"><b>📝 Definition မေးခွန်း</b>① ဘာလဲ (တစ်ကြောင်း) ② Formula ③ သင်္ကေတတိုင်းရဲ့ အဓိပ္ပာယ် ④ ဥပမာ တစ်ခု — ဒီ ၄ ခုလုံး ပါမှ အမှတ်ပြည့်ရမယ်။</div>
@@ -250,7 +256,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
 
 <!-- ================= QUIZ ================= -->
 <section id="practice" class="tab">
-  <div class="chips" id="pSub" style="margin:0 0 12px"><button class="chip on" data-s="prac" onclick="subTab('prac')">🪜 Practice ပုစ္ဆာ</button><button class="chip" data-s="learn" onclick="subTab('learn')">📘 Term symbol သင်ခန်းစာ</button></div>
+  <div class="chips" id="pSub" style="margin:0 0 12px"><button class="chip on" data-s="prac" onclick="subTab('prac')">🪜 Practice ပုစ္ဆာ</button><button class="chip" data-s="learn" onclick="subTab('learn')">📘 Term symbol သင်ခန်းစာ</button><button class="chip" data-s="final" onclick="subTab('final')">📝 Final ပုစ္ဆာ</button></div>
   <div id="learnWrap" style="display:none">
    <div class="chips" id="lSub" style="margin:0 0 12px"><button class="chip on" data-w="gs" onclick="lessonTab('gs')">⭐ Ground-state term</button><button class="chip" data-w="all" onclick="lessonTab('all')">🧩 Possible term အားလုံး</button></div>
    <div id="lGS">
@@ -325,6 +331,21 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px}
     </ul>
    </div>
   </div>
+  </div>
+  <div id="finalWrap" style="display:none">
+  <div class="card">
+    <h2>📝 Final ပုစ္ဆာ — Dec 23</h2>
+    <p class="mm small">စာမေးပွဲ ပုံစံ ပုစ္ဆာတွေ (အရေးကြီးဆုံး အရင်)။ အဆင့်တိုင်းမှာ 💡 Hint ကို ဖွင့်/ပိတ် လို့ရတယ်။ အဆုံးမှာ စာမေးပွဲစာရွက်ပေါ် ရေးရမယ့်ပုံစံ Answer sheet ပါတယ်။</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="fqSel" style="flex:1;min-width:200px" aria-label="Question"></select>
+      <button class="btn alt small" id="fqPrev">⬅️</button><button class="btn alt small" id="fqNext">➡️</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn alt small" id="fqRestart">↺ အစကပြန်</button><button class="btn alt small" id="fqAll">⏩ အဆင့်အားလုံးပြ</button>
+    </div>
+    <details style="margin-top:8px"><summary class="small">📐 Constants (ကိန်းသေများ)</summary><div class="small" id="fqConst" style="margin-top:6px;line-height:1.9"></div></details>
+  </div>
+  <div class="card" id="fqCard"></div>
   </div>
   <div id="pracWrap">
   <div class="card">
@@ -1384,7 +1405,7 @@ function buildLesson(){
   $('#lReset').onclick=()=>{ lstep=0; lshow=false; renderLesson(); };
   renderLesson(); math($('#learnWrap'));
 }
-function subTab(s){ $$('#pSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===s)); $('#pracWrap').style.display=s==='prac'?'':'none'; $('#learnWrap').style.display=s==='learn'?'':'none'; }
+function subTab(s){ $$('#pSub .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===s)); $('#pracWrap').style.display=s==='prac'?'':'none'; $('#learnWrap').style.display=s==='learn'?'':'none'; $('#finalWrap').style.display=s==='final'?'':'none'; }
 function openLearn(){ goTab('practice'); subTab('learn'); }
 function openAllTerms(){ openLearn(); lessonTab('all'); }
 function practiceAll(){ goTab('practice'); subTab('prac'); $$('#pChips .chip')[0].click(); const i=PRACTICE.findIndex(p=>p.name.startsWith('All possible terms — equivalent')); $('#pType').value=i; fillPOpt(); newP(); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -1683,7 +1704,196 @@ function answer(i){ if(qDone)return; qDone=true; qTotal++; const ok=i===qCur.ans
 function quizTopic(n){ goTab('quiz'); $$('#qChips .chip').find(x=>x.dataset.k==String(n)).click(); }
 
 /* ===================== init ===================== */
-function init(){ buildHome(); buildFinder(); buildViz(); buildCards(); buildPractice(); buildLesson(); buildAllW(); buildQuiz(); }
+/*FINAL-DATA-START*/
+/* ===================== FINAL PRACTICE (Dec 23) — 18 questions, one step at a time ===================== */
+const FINAL_CONST=L`$\hbar=1.0546\times10^{-34}$ J s, $h=6.626\times10^{-34}$ J s, $c=2.998\times10^{8}$ m s$^{-1}$, $1\ \text{u}=1.6605\times10^{-27}$ kg, $a_0=52.92$ pm, $\tilde R_H=109\,677$ cm$^{-1}$, $hc=1239.8$ eV nm. &nbsp; Integral: $\displaystyle\int_0^\infty x^n e^{-ax}dx=\frac{n!}{a^{n+1}}$`;
+const FINALQ=[
+{n:1,t:'Benzene Hückel',tag:'Marked · T26',
+ q:L`Use the Hückel method for benzene.<br>(a) The six π MO energies<br>(b) Total π-electron binding energy<br>(c) Delocalization energy<br>(d) π-bond formation energy<br>(e) If $\beta=-2.40$ eV, find $\Delta E$ and the wavelength $\lambda$ (nm) of the HOMO → LUMO absorption.`,
+ steps:[
+ {d:L`Benzene = ring (C₆)။ Ring အတွက် Hückel energy formula ကို ချရေးပါ။`,
+  h:L`Ring $C_N$: $E_k=\alpha+2\beta\cos\dfrac{2\pi k}{N}$`,
+  w:L`$$E_k=\alpha+2\beta\cos\frac{2\pi k}{6},\qquad k=0,\ \pm1,\ \pm2,\ 3$$`,
+  m:L`6×6 determinant ကို ဖြန့်စရာမလို — ring ဆိုရင် ဒီ formula နဲ့ တန်းရတယ်။`},
+ {d:L`(a) k တစ်ခုချင်း ထည့်တွက်ပြီး MO energy ၆ ခု ရေးပါ။`,
+  h:L`$\cos0=1,\ \cos60^\circ=\tfrac12,\ \cos120^\circ=-\tfrac12,\ \cos180^\circ=-1$`,
+  w:L`$$\begin{aligned}k=0&:\ \alpha+2\beta\\ k=\pm1&:\ \alpha+\beta\ (\times2)\\ k=\pm2&:\ \alpha-\beta\ (\times2)\\ k=3&:\ \alpha-2\beta\end{aligned}$$`,
+  m:L`β < 0 ဖြစ်လို့ α+2β က အနိမ့်ဆုံး (အတည်ငြိမ်ဆုံး)။ (×2) = degenerate (energy တူ ၂ ခု)။`},
+ {d:L`Energy level ပုံဆွဲပြီး π electron ၆ လုံးကို အောက်ကနေ ဖြည့်ပါ။ HOMO, LUMO ဘယ်ဟာလဲ?`,
+  h:L`Orbital တစ်ခုမှာ electron ၂ လုံးစီ (↑↓)။ အောက်ဆုံး orbital ၃ ခု ပြည့်မယ်။`,
+  w:L`$$(\alpha+2\beta)^2\,(\alpha+\beta)^4,\qquad \text{HOMO}=\alpha+\beta,\quad \text{LUMO}=\alpha-\beta$$`,
+  m:L`ပြည့်နေတဲ့ အမြင့်ဆုံး = HOMO၊ ဗလာ အနိမ့်ဆုံး = LUMO။`},
+ {d:L`(b) Total π-electron binding energy $E_\pi$ တွက်ပါ။`,
+  h:L`$E_\pi=\sum(\text{electron အရေအတွက်})\times(\text{orbital energy})$`,
+  w:L`$$E_\pi=2(\alpha+2\beta)+4(\alpha+\beta)=6\alpha+8\beta$$`,
+  m:L`α+2β မှာ electron ၂ လုံး၊ α+β (၂ ခု) မှာ စုစုပေါင်း ၄ လုံး။`},
+ {d:L`(c) Delocalization energy တွက်ပါ။`,
+  h:L`Localized = ethene လို double bond ၃ ခု သီးသန့်။ Ethene ၁ ခု $=2(\alpha+\beta)$`,
+  w:L`$$E_{\rm loc}=3\times2(\alpha+\beta)=6\alpha+6\beta$$ $$E_{\rm deloc}=E_\pi-E_{\rm loc}=(6\alpha+8\beta)-(6\alpha+6\beta)=2\beta$$`,
+  m:L`2β အနုတ်ဂဏန်း → benzene က ethene ၃ ခုထက် ပိုတည်ငြိမ် (aromatic)။`},
+ {d:L`(d) π-bond formation energy တွက်ပါ။`,
+  h:L`Bond မဖွဲ့ခင် electron ၆ လုံးစလုံး atom ပေါ်မှာ ($\alpha$ စီ) = $6\alpha$`,
+  w:L`$$E_{\rm bf}=E_\pi-6\alpha=8\beta$$`,
+  m:L`Bond ဖွဲ့လို့ ရလာတဲ့ energy ပဲ ချန်ထား။`},
+ {d:L`(e) $\beta=-2.40$ eV ထည့်ပြီး $\Delta E$ နဲ့ $\lambda$ တွက်ပါ။`,
+  h:L`$\Delta E=E_{\rm LUMO}-E_{\rm HOMO}$၊ $\lambda(\text{nm})=\dfrac{1239.8}{\Delta E(\text{eV})}$`,
+  w:L`$$\Delta E=(\alpha-\beta)-(\alpha+\beta)=-2\beta=-2(-2.40)=4.80\ \text{eV}$$ $$\lambda=\frac{hc}{\Delta E}=\frac{1239.8\ \text{eV nm}}{4.80\ \text{eV}}=258\ \text{nm}$$`,
+  m:L`ΔE အပေါင်း ဖြစ်ရမယ် (β အနုတ်မို့ −2β က အပေါင်း)။ 258 nm = UV။`}],
+ ans:L`(a) $\alpha+2\beta,\ \alpha+\beta\,(\times2),\ \alpha-\beta\,(\times2),\ \alpha-2\beta$<br>(b) $E_\pi=6\alpha+8\beta$<br>(c) $E_{\rm deloc}=2\beta$<br>(d) $E_{\rm bf}=8\beta$<br>(e) $\Delta E=-2\beta=4.80$ eV, $\lambda=258$ nm`},
+
+{n:2,t:'Allyl radical 3×3',tag:'T26 · new',
+ q:L`Allyl radical $\mathrm{C_3H_5\cdot}$ (3 carbons, 3 π electrons, open chain, not a ring)<br>(a) Write the secular determinant<br>(b) The three π MO energies<br>(c) $E_\pi$ and the delocalization energy<br>(d) HOMO and LUMO energies`,
+ steps:[
+ {d:L`C1–C2–C3 ပုံဆွဲပါ။ ဘယ် carbon တွေ ကပ်နေလဲ (neighbour)?`,
+  h:L`Ring မဟုတ်လို့ C1 နဲ့ C3 မကပ်ဘူး။`,
+  w:L`$$\text{C1–C2–C3}:\quad H_{12}=H_{23}=\beta,\qquad H_{13}=0$$`,
+  m:L`ကပ်နေရင် β၊ မကပ်ရင် 0။`},
+ {d:L`(a) Secular determinant ရေးပါ။`,
+  h:L`Diagonal (ထောင့်ဖြတ်) = $\alpha-E$၊ ကပ်ရင် $\beta$၊ မကပ်ရင် $0$`,
+  w:L`$$\begin{vmatrix}\alpha-E&\beta&0\\ \beta&\alpha-E&\beta\\ 0&\beta&\alpha-E\end{vmatrix}=0$$`,
+  m:L`Row 1 = C1, Row 2 = C2, Row 3 = C3။ ညာအပေါ်ထောင့် 0 = C1–C3 မကပ်။`},
+ {d:L`Row တိုင်းကို β နဲ့ စားပြီး $x=\dfrac{\alpha-E}{\beta}$ ထားပါ။`,
+  h:L`$\dfrac{\alpha-E}{\beta}=x$၊ $\dfrac{\beta}{\beta}=1$`,
+  w:L`$$\begin{vmatrix}x&1&0\\ 1&x&1\\ 0&1&x\end{vmatrix}=0$$`,
+  m:L`ဂဏန်းရိုးရိုး ဖြစ်သွားလို့ ဖြန့်ရ လွယ်တယ်။`},
+ {d:L`3×3 ကို row 1 အတိုင်း ဖြန့်ပါ (sign + − +)။`,
+  h:L`Row 1 ရဲ့ ဂဏန်းတစ်ခုချင်း × သူ့ row/column ဖျက်ပြီး ကျန်တဲ့ 2×2။ Sign: $+\ -\ +$။ 2×2: $\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc$`,
+  w:L`$$x\begin{vmatrix}x&1\\1&x\end{vmatrix}-1\begin{vmatrix}1&1\\0&x\end{vmatrix}+0\begin{vmatrix}1&x\\0&1\end{vmatrix}=0$$ $$x(x^2-1)-1(x-0)+0=0$$ $$x^3-2x=0$$`,
+  m:L`ပထမ: x × (x·x − 1·1)။ ဒုတိယ: −1 × (1·x − 1·0)။ တတိယ: 0 ဖြစ်လို့ ပျောက်။`},
+ {d:L`(b) x ရှာပြီး E ရှာပါ။`,
+  h:L`$x(x^2-2)=0$၊ ပြီးရင် $E=\alpha-x\beta$`,
+  w:L`$$x=0,\ \pm\sqrt2$$ $$x=-\sqrt2:\ E=\alpha+\sqrt2\beta\qquad x=0:\ E=\alpha\qquad x=+\sqrt2:\ E=\alpha-\sqrt2\beta$$`,
+  m:L`β < 0 → α+√2β က အနိမ့်ဆုံး (bonding)၊ α = nonbonding၊ α−√2β = antibonding။`},
+ {d:L`(c) π electron ၃ လုံး ဖြည့်ပြီး $E_\pi$ တွက်ပါ။`,
+  h:L`အနိမ့်ဆုံးမှာ ၂ လုံး၊ နောက်တစ်ခုမှာ ၁ လုံး`,
+  w:L`$$E_\pi=2(\alpha+\sqrt2\beta)+1(\alpha)=3\alpha+2\sqrt2\beta$$`,
+  m:L`Radical မို့ electron ၁ လုံး တစ်ယောက်တည်း ကျန်တယ်။`},
+ {d:L`(c) Localized နဲ့ နှိုင်းပြီး delocalization energy တွက်ပါ။`,
+  h:L`Localized = π bond ၁ ခု $2(\alpha+\beta)$ + electron ၁ လုံး $\alpha$`,
+  w:L`$$E_{\rm loc}=2(\alpha+\beta)+\alpha=3\alpha+2\beta$$ $$E_{\rm deloc}=E_\pi-E_{\rm loc}=(2\sqrt2-2)\beta=0.828\beta$$`,
+  m:L`$2\sqrt2=2.828$၊ နုတ် 2 = 0.828။`},
+ {d:L`(d) HOMO နဲ့ LUMO energy ရေးပါ။`,
+  h:L`Electron ရှိတဲ့ အမြင့်ဆုံး = HOMO (တစ်လုံးတည်း ရှိလည်း HOMO)`,
+  w:L`$$\text{HOMO}=\alpha\ (\text{singly occupied}),\qquad \text{LUMO}=\alpha-\sqrt2\beta$$`,
+  m:L`α orbital မှာ electron ၁ လုံးပဲ ရှိ (SOMO လို့လည်း ခေါ်)။`}],
+ ans:L`(a) $\begin{vmatrix}\alpha-E&\beta&0\\ \beta&\alpha-E&\beta\\ 0&\beta&\alpha-E\end{vmatrix}=0$<br>(b) $x^3-2x=0\Rightarrow E=\alpha+\sqrt2\beta,\ \alpha,\ \alpha-\sqrt2\beta$<br>(c) $E_\pi=3\alpha+2\sqrt2\beta$, $E_{\rm deloc}=(2\sqrt2-2)\beta=0.828\beta$<br>(d) HOMO $=\alpha$, LUMO $=\alpha-\sqrt2\beta$`},
+
+{n:7,t:'Angular momentum vector angles',tag:'Marked “Old Ques” · T14',
+ q:L`For the $l=2$ ($J=2$) level, find $|\boldsymbol L|$ and the angle $\theta$ that the angular momentum vector makes with the z-axis for each $m_l$.`,
+ steps:[
+ {d:L`$|\boldsymbol L|$ formula ရေးပြီး $l=2$ ထည့်ပါ။`,
+  h:L`$|\boldsymbol L|=\sqrt{l(l+1)}\,\hbar$`,
+  w:L`$$|\boldsymbol L|=\sqrt{2(2+1)}\,\hbar=\sqrt6\,\hbar=2.45\,\hbar$$`,
+  m:L`Vector ရဲ့ အလျား။`},
+ {d:L`$\cos\theta$ formula ရေးပါ။ $m_l$ ဘယ်နှစ်ခု ရှိလဲ?`,
+  h:L`z component $L_z=m_l\hbar$။ $\cos\theta=\dfrac{L_z}{|\boldsymbol L|}$။ $m_l=+l,\dots,-l$`,
+  w:L`$$\cos\theta=\frac{m_l\hbar}{\sqrt{l(l+1)}\,\hbar}=\frac{m_l}{\sqrt6},\qquad m_l=+2,+1,0,-1,-2$$`,
+  m:L`ħ ချင်း ပယ်လို့ ပျောက်တယ်။`},
+ {d:L`$m_l=+2$ နဲ့ $+1$ အတွက် θ တွက်ပါ။`,
+  h:L`Calculator: $\cos^{-1}(2/\sqrt6)$ (degree mode)`,
+  w:L`$$m_l=+2:\ \cos\theta=\frac2{\sqrt6}=0.816\Rightarrow\theta=35.3^\circ$$ $$m_l=+1:\ \cos\theta=\frac1{\sqrt6}=0.408\Rightarrow\theta=65.9^\circ$$`,
+  m:L`Calculator ကို DEG mode ထားဖို့ မမေ့နဲ့။`},
+ {d:L`$m_l=0,\ -1,\ -2$ အတွက် θ တွက်ပါ။`,
+  h:L`အနုတ် $m_l$ ဆိုရင် $\theta=180^\circ-(\text{အပေါင်းရဲ့ }\theta)$`,
+  w:L`$$m_l=0:\ \theta=90^\circ\qquad m_l=-1:\ \theta=114.1^\circ\qquad m_l=-2:\ \theta=144.7^\circ$$`,
+  m:L`180 − 65.9 = 114.1၊ 180 − 35.3 = 144.7။`},
+ {d:L`Vector က z-axis အတိုင်း တိတိ (θ = 0) ဖြစ်နိုင်လား? ဘာကြောင့်လဲ?`,
+  h:L`$|m_l|$ အကြီးဆုံး $=l$ ကို $\sqrt{l(l+1)}$ နဲ့ နှိုင်း`,
+  w:L`$$|m_l|\le l<\sqrt{l(l+1)}\Rightarrow\cos\theta<1\Rightarrow\theta\neq0$$`,
+  m:L`ဒါကြောင့် vector က z-axis ပေါ် ဘယ်တော့မှ အတိအကျ မကျဘူး (uncertainty)။`}],
+ ans:L`$|\boldsymbol L|=\sqrt6\,\hbar=2.45\,\hbar$, $\ \cos\theta=m_l/\sqrt6$<br>$m_l=+2:\ 35.3^\circ$ · $+1:\ 65.9^\circ$ · $0:\ 90^\circ$ · $-1:\ 114.1^\circ$ · $-2:\ 144.7^\circ$<br>θ is never 0 because $|m_l|<\sqrt{l(l+1)}$.`},
+
+{n:12,t:'Atomic energies',tag:'Marked · T17',
+ q:L`Using $E_n=-13.6\ \text{eV}\,\dfrac{Z^2}{n^2}$, find $E_1$ and $E_2$ of He⁺, $E_2$ of Li²⁺, and the ionization energy of ground-state He⁺.`,
+ steps:[
+ {d:L`He⁺ နဲ့ Li²⁺ ရဲ့ Z ကို ရေးပါ။`,
+  h:L`Z = atomic number (proton အရေအတွက်)။ Electron ၁ လုံးတည်း ကျန်တဲ့ ion = hydrogenic`,
+  w:L`$$\text{He}^+:\ Z=2\qquad \text{Li}^{2+}:\ Z=3$$`,
+  m:L`Electron ၁ လုံးတည်းမို့ ဒီ formula သုံးလို့ရတယ်။`},
+ {d:L`He⁺ ရဲ့ $E_1$ နဲ့ $E_2$ တွက်ပါ။`,
+  h:L`$Z^2=4$၊ $n=1$ နဲ့ $n=2$`,
+  w:L`$$E_1=-13.6\times\frac{4}{1}=-54.4\ \text{eV}\qquad E_2=-13.6\times\frac{4}{4}=-13.6\ \text{eV}$$`,
+  m:L`He⁺ $E_2$ က H ရဲ့ $E_1$ နဲ့ တူတူပဲ။`},
+ {d:L`Li²⁺ ရဲ့ $E_2$ တွက်ပါ။`,
+  h:L`$Z^2=9$၊ $n^2=4$`,
+  w:L`$$E_2=-13.6\times\frac{9}{4}=-30.6\ \text{eV}$$`,
+  m:L``},
+ {d:L`Ground-state He⁺ ရဲ့ ionization energy တွက်ပါ။`,
+  h:L`Ionization = electron ကို $n=1$ ကနေ $n=\infty$ ($E=0$) အထိ ဖယ်`,
+  w:L`$$I=0-E_1=0-(-54.4)=54.4\ \text{eV}$$`,
+  m:L`Ionization energy က အမြဲ အပေါင်း။ Energy က n ပေါ်မှာပဲ မူတည် (l မဆိုင်)။`}],
+ ans:L`He⁺: $E_1=-54.4$ eV, $E_2=-13.6$ eV<br>Li²⁺: $E_2=-30.6$ eV<br>Ionization energy of He⁺ $=54.4$ eV`},
+
+{n:13,t:'Emission wavenumber',tag:'Marked 期末考 · T17',
+ q:L`(a) H atom $n=3\to2$: find $\tilde\nu$ and $\lambda$<br>(b) He⁺ $n=2\to1$ (take $\tilde R\approx Z^2\tilde R_H$)`,
+ steps:[
+ {d:L`Rydberg formula ချရေးပါ။`,
+  h:L`$n_1$ = အောက် level၊ $n_2$ = အပေါ် level`,
+  w:L`$$\tilde\nu=\tilde R_H\left(\frac1{n_1^2}-\frac1{n_2^2}\right)$$`,
+  m:L`Emission (အပေါ်ကနေ အောက်ကျ) ဖြစ်လည်း ဒီပုံစံပဲ — အဖြေ အပေါင်း ထွက်အောင် ငယ်တာကို ရှေ့ထား။`},
+ {d:L`(a) H, $n=3\to2$: ကွင်းထဲ အရင်တွက်ပါ။`,
+  h:L`$\frac14-\frac19$ — ပိုင်းခြေ 36`,
+  w:L`$$\frac1{2^2}-\frac1{3^2}=\frac14-\frac19=\frac{9-4}{36}=\frac5{36}$$`,
+  m:L``},
+ {d:L`(a) $\tilde\nu$ တွက်ပါ။`,
+  h:L`$109\,677\times\frac5{36}$`,
+  w:L`$$\tilde\nu=109\,677\times\frac5{36}=15\,233\ \text{cm}^{-1}$$`,
+  m:L``},
+ {d:L`(a) $\lambda$ ကို nm နဲ့ ပြောင်းပါ။`,
+  h:L`$\lambda=1/\tilde\nu$ (cm ထွက်)၊ ပြီးရင် $1\ \text{cm}=10^7\ \text{nm}$`,
+  w:L`$$\lambda=\frac1{15\,233\ \text{cm}^{-1}}=6.565\times10^{-5}\ \text{cm}=656.5\ \text{nm}$$`,
+  m:L`656 nm = အနီရောင် line (Balmer)။`},
+ {d:L`(b) He⁺ $n=2\to1$: $\tilde\nu$ တွက်ပါ။`,
+  h:L`$Z=2\Rightarrow Z^2=4$။ ကွင်း $=1-\frac14=\frac34$`,
+  w:L`$$\tilde\nu=4\times109\,677\left(1-\frac14\right)=3.29\times10^5\ \text{cm}^{-1}$$`,
+  m:L``},
+ {d:L`(b) $\lambda$ တွက်ပါ။`,
+  h:L`$\lambda=1/\tilde\nu$၊ cm → nm (×10⁷)`,
+  w:L`$$\lambda=\frac1{3.29\times10^5}=3.04\times10^{-6}\ \text{cm}=30.4\ \text{nm}$$`,
+  m:L`Z² ကြောင့် energy ပိုကြီး → λ ပိုတို (far UV)။`}],
+ ans:L`(a) $\tilde\nu=15\,233$ cm⁻¹, $\lambda=656.5$ nm<br>(b) $\tilde\nu=3.29\times10^5$ cm⁻¹, $\lambda=30.4$ nm`}
+];
+
+/*FINAL-DATA-END*/
+let fqI=0, fqStep=0, fqShow=false, fqHints=new Set();
+let fqDone=new Set(); try{ fqDone=new Set(JSON.parse(localStorage.getItem('pchemFinalDone')||'[]')); }catch(e){}
+function fqSave(){ try{ localStorage.setItem('pchemFinalDone',JSON.stringify([...fqDone])); }catch(e){} }
+function fillFinalSel(){ $('#fqSel').innerHTML=FINALQ.map((q,i)=>`<option value="${i}" ${i===fqI?'selected':''}>${fqDone.has(q.n)?'✅ ':''}Q${q.n} · ${q.t}</option>`).join(''); }
+function buildFinal(){
+  $('#fqConst').innerHTML=FINAL_CONST;
+  fillFinalSel();
+  $('#fqSel').onchange=()=>{ fqI=+$('#fqSel').value; fqReset(); };
+  $('#fqPrev').onclick=()=>{ if(fqI>0){ fqI--; fqReset(); } };
+  $('#fqNext').onclick=()=>{ if(fqI<FINALQ.length-1){ fqI++; fqReset(); } };
+  $('#fqRestart').onclick=fqReset;
+  $('#fqAll').onclick=()=>{ fqStep=FINALQ[fqI].steps.length; fqShow=true; renderFinal(); };
+  renderFinal(); math($('#finalWrap .card'));
+}
+function fqReset(){ fqStep=0; fqShow=false; fqHints=new Set(); fillFinalSel(); renderFinal(); window.scrollTo({top:$('#finalWrap').offsetTop-10,behavior:'smooth'}); }
+function renderFinal(){
+  const Q=FINALQ[fqI], S=Q.steps, fin=fqStep>=S.length;
+  let h=`<div class="small"><span class="tbadge">Q${Q.n}</span> ${Q.tag} · ${fqI+1} / ${FINALQ.length}</div><h3 style="margin:6px 0">${Q.t}</h3><div class="pq fqq">${Q.q}</div>
+   <p class="mm small">✍️ အဆင့်တိုင်းမှာ ကိုယ်တိုင် အရင်ချရေး/စဉ်းစား → ပြီးမှ “အဖြေကြည့်” နှိပ်ပါ။</p>`;
+  S.forEach((s,i)=>{ if(i>fqStep) return; const done=i<fqStep, cur=i===fqStep, open=done||(cur&&fqShow), hint=fqHints.has(i);
+    h+=`<div class="pstep ${done?'done':'cur'}" data-i="${i}"><div class="phd"><span class="pnum">${done?'✓':i+1}</span><div class="mm" style="flex:1"><b>${s.d}</b></div></div>
+     ${!done?`<div class="pbtns"><button class="btn alt small fqh" data-i="${i}">💡 Hint ${hint?'ON':'OFF'}</button>${!open?`<button class="btn small fqr" data-i="${i}">👀 အဖြေကြည့်</button>`:''}</div>`:''}
+     ${hint&&!done?`<div class="phintbox mm">💡 ${s.h}</div>`:''}
+     ${open?`<div class="pwhy fqw">${s.w}</div>${s.m?`<div class="mm small" style="margin-top:6px">🗣️ ${s.m}</div>`:''}`:''}
+     ${cur&&open?`<div class="pbtns"><button class="btn mint small fqn">${i===S.length-1?'📝 Answer sheet ကြည့်':'➡️ နောက်တစ်ဆင့်'}</button></div>`:''}</div>`; });
+  if(fin) h+=`<div class="fsheet"><div class="fsh">📝 Answer sheet — Q${Q.n}</div>${Q.ans}</div>
+    <div class="ans mm">🎉 Q${Q.n} ပြီးပါပြီ! Answer sheet ကို စာရွက်ပေါ် တစ်ခါ ချရေးကြည့်ပါ။ ${fqI<FINALQ.length-1?`<button class="btn small" id="fqGo" style="margin-left:6px">Q${FINALQ[fqI+1].n} ➜</button>`:''}</div>`;
+  const C=$('#fqCard'); C.innerHTML=h;
+  if(fin && !fqDone.has(Q.n)){ fqDone.add(Q.n); fqSave(); fillFinalSel(); }
+  C.querySelectorAll('.fqh').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; fqHints.has(i)?fqHints.delete(i):fqHints.add(i); renderFinal(); });
+  C.querySelectorAll('.fqr').forEach(b=>b.onclick=()=>{ fqShow=true; renderFinal(); });
+  const nx=C.querySelector('.fqn'); if(nx) nx.onclick=()=>{ fqStep++; fqShow=false; renderFinal(); const el=$('#fqCard .pstep.cur')||$('#fqCard .fsheet'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
+  const go=$('#fqGo'); if(go) go.onclick=()=>{ fqI++; fqReset(); };
+  $('#fqPrev').disabled=fqI===0; $('#fqNext').disabled=fqI===FINALQ.length-1;
+  math(C);
+}
+function openFinal(){ goTab('practice'); subTab('final'); }
+
+function init(){ buildHome(); buildFinal(); buildFinder(); buildViz(); buildCards(); buildPractice(); buildLesson(); buildAllW(); buildQuiz(); }
 /* ===================== PWA ===================== */
 try{ if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 let deferredPrompt=null;
